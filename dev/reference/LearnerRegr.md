@@ -346,7 +346,7 @@ lrn("regr.featureless")
 #> 
 #> ── <LearnerRegrFeatureless> (regr.featureless): Featureless Regression Learner ─
 #> • Model: -
-#> • Parameters: robust=FALSE
+#> • Parameters: list()
 #> • Packages: mlr3 and stats
 #> • Predict Types: [response], se, and quantiles
 #> • Feature Types: logical, integer, numeric, character, factor, ordered,
