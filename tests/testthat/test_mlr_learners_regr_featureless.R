@@ -17,7 +17,7 @@ test_that("regr.featureless is not robust by default", {
   task = tsk("mtcars")
   learner = lrn("regr.featureless")
   expect_false(learner$param_set$default$robust)
-  expect_false(learner$param_set$values$robust)
+  expect_equal(learner$param_set$values, named_list())
   expect_equal(learner$train(task)$model$location, mean(task$truth()))
 
   learner$param_set$values$robust = NULL
