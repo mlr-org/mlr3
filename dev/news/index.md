@@ -46,6 +46,14 @@
   assigned in a later stage was silently ignored. Callbacks can still
   modify the learner in place, e.g. write to `context$learner$state`.
 - fix:
+  [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
+  now keeps the factor levels, column labels, `$man`, and
+  `$characteristics` of the task. Previously, levels set with
+  `$set_levels()` were reset to the levels of the backend, so that
+  values removed from the task reappeared. `drop_levels = TRUE` now only
+  drops unused levels of the target, as documented, and no longer the
+  unused levels of features.
+- fix:
   [`benchmark()`](https://mlr3.mlr-org.com/dev/reference/benchmark.md)
   with callbacks that write to `$data_extra` now stores the extra data
   with the experiment that produced it, instead of assigning it to
