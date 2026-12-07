@@ -68,6 +68,40 @@ test_that("incomplete predictions", {
   expect_matrix(rr$prediction()$prob, any.missing = FALSE)
 })
 
+test_that("fallback uses the quantiles of the learner (#1646)", {
+  task = tsk("mtcars")
+  quantiles = c(0.1, 0.5, 0.9)
+
+  # quantiles are set after the fallback is created
+  learner = lrn("regr.debug", predict_type = "quantiles", error_train = 1)
+  learner$encapsulate("try", default_fallback(learner))
+  learner$quantiles = quantiles
+  learner$quantile_response = 0.5
+  hash = learner$hash
+
+  learner$train(task)
+  p = learner$predict(task)
+  expect_equal(attr(p$quantiles, "probs"), quantiles)
+  expect_equal(p$response, p$quantiles[, 2L])
+  expect_equal(attr(learner$predict_newdata_fast(task$data())$quantiles, "probs"), quantiles)
+  expect_identical(learner$hash, hash)
+  expect_null(learner$fallback$quantiles)
+
+  # missing predictions are imputed with the quantiles of the learner
+  learner = lrn("regr.debug", predict_type = "quantiles", predict_missing = 0.5)
+  learner$encapsulate("try", default_fallback(learner))
+  learner$quantiles = quantiles
+  learner$quantile_response = 0.5
+
+  learner$train(task)
+  p = learner$predict(task)
+  expect_matrix(p$quantiles, any.missing = FALSE, ncols = 3L)
+  expect_equal(attr(p$quantiles, "probs"), quantiles)
+
+  rr = resample(task, learner, rsmp("cv", folds = 3L))
+  expect_matrix(rr$prediction()$quantiles, any.missing = FALSE, ncols = 3L)
+})
+
 test_that("fallback properties are checked", {
   learner = lrn("classif.featureless")
   fallback = lrn("classif.debug")

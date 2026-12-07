@@ -236,8 +236,10 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
 
     fb = assert_learner(as_learner(fb))
     require_namespaces(fb$packages)
-    fb$train(task)
-    learner$state$fallback_state = fb$state
+    learner$state$fallback_state = with_fallback_config(learner, function(fb) {
+      fb$train(task)
+      fb$state
+    })
 
     lg$debug("Fitted fallback learner '%s'", fb$id, learner = fb$clone())
   }
@@ -248,21 +250,44 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
   )
 }
 
-# The trained fallback model lives in the state of the main learner, not on the fallback object itself
-# (e.g. after resample() / benchmark()), so the state is restored before calling `fun` with the fallback.
-# The predict type is synced only for the duration of the call, because the fallback hash is part of the learner hash.
+# Calls `fun` with the fallback configured like the learner, i.e. with the same predict type and,
+# for quantile predictions, the same quantiles.
+# The configuration of the fallback is restored afterwards, because the fallback hash is part of the learner hash.
 # The fallback is not cloned, as cloning is too expensive for `$predict_newdata_fast()`.
-with_fallback = function(learner, fun) {
+with_fallback_config = function(learner, fun) {
   fb = learner$fallback
   predict_type = fb$predict_type
   if (!identical(predict_type, learner$predict_type)) {
     on.exit({
       fb$predict_type = predict_type
-    })
+    }, add = TRUE)
     fb$predict_type = learner$predict_type
   }
-  fb$state = learner$state$fallback_state
+
+  # wrappers that do not expose the quantiles of the learner they wrap leave the quantiles of the fallback as they are
+  if (learner$predict_type == "quantiles" && !is.null(learner$quantiles) && inherits(fb, "LearnerRegr")) {
+    # the private fields are set directly, because the active bindings change the quantiles and the response jointly
+    fb_private = get_private(fb)
+    quantiles = fb_private$.quantiles
+    quantile_response = fb_private$.quantile_response
+    on.exit({
+      fb_private$.quantiles = quantiles
+      fb_private$.quantile_response = quantile_response
+    }, add = TRUE)
+    fb_private$.quantiles = learner$quantiles
+    fb_private$.quantile_response = learner$quantile_response
+  }
+
   fun(fb)
+}
+
+# The trained fallback model lives in the state of the main learner, not on the fallback object itself
+# (e.g. after resample() / benchmark()), so the state is restored before calling `fun` with the fallback.
+with_fallback = function(learner, fun) {
+  with_fallback_config(learner, function(fb) {
+    fb$state = learner$state$fallback_state
+    fun(fb)
+  })
 }
 
 learner_predict = function(learner, task, row_ids = NULL) {
