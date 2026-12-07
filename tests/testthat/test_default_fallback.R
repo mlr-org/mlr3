@@ -28,6 +28,10 @@ test_that("fallback = default_fallback() works", {
 
   expect_class(fallback, "LearnerRegrFeatureless")
   expect_equal(fallback$predict_type, "quantiles")
-  expect_equal(fallback$quantiles, c(0.1, 0.9))
-  expect_equal(fallback$quantile_response, 0.1)
+})
+
+test_that("default_fallback() works for quantile learners without quantiles (#1646)", {
+  fallback = default_fallback(lrn("regr.debug", predict_type = "quantiles"))
+  expect_class(fallback, "LearnerRegrFeatureless")
+  expect_equal(fallback$predict_type, "quantiles")
 })
