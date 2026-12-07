@@ -88,6 +88,13 @@
   or error, as documented, instead of the total number of warnings or
   errors.
 - fix:
+  [`as_task_classif()`](https://mlr3.mlr-org.com/dev/reference/as_task_classif.md)
+  and
+  [`as_task_regr()`](https://mlr3.mlr-org.com/dev/reference/as_task_regr.md)
+  now raise an error for unknown arguments if called with a
+  `data.frame`, `matrix`, or `formula`. Previously, misspelled arguments
+  like `positve` were silently ignored.
+- fix:
   [`as_prediction_classif()`](https://mlr3.mlr-org.com/dev/reference/as_prediction_classif.md)
   and
   [`as_prediction_regr()`](https://mlr3.mlr-org.com/dev/reference/as_prediction_regr.md)
