@@ -62,6 +62,14 @@
   ([\#1518](https://github.com/mlr-org/mlr3/issues/1518)). Subclasses of
   `Learner` can now add fields to the hash via the private field
   `$.extra_hash`.
+- fix:
+  [`default_fallback()`](https://mlr3.mlr-org.com/dev/reference/default_fallback.md)
+  no longer raises an error for learners with predict type `"quantiles"`
+  whose `$quantiles` are not set
+  ([\#1646](https://github.com/mlr-org/mlr3/issues/1646)). The fallback
+  learner now uses the `$quantiles` and `$quantile_response` of the
+  learner when it is trained and when it predicts, so quantiles set or
+  changed after `$encapsulate()` are respected.
 - fix: `lrn("classif.debug")` now continues from the stored model when
   hotstarting and only updates `iter`. Previously, the model was rebuilt
   without the fields written by `check_pid`, `count_marshaling`, and
