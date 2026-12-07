@@ -12,14 +12,22 @@ formula, data.frame(), matrix(), and DataBackend: provides an alternative to the
 constructor of TaskRegr.
 TaskClassif: Calls convert_task().
 
-"><meta property="og:description" content="Convert object to a TaskRegr.
+
+The methods for formula, data.frame(), and matrix() raise an error if the target column contains missing values.
+The method for DataBackend does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in mlr3torch,
+and constructing a task should not trigger this."><meta property="og:description" content="Convert object to a TaskRegr.
 This is a S3 generic. mlr3 ships with methods for the following objects:
 TaskRegr: returns the object as-is, possibly cloned.
 formula, data.frame(), matrix(), and DataBackend: provides an alternative to the
 constructor of TaskRegr.
 TaskClassif: Calls convert_task().
 
-"><meta property="og:image" content="https://mlr3.mlr-org.com/logo.svg"><meta name="robots" content="noindex"></head><body>
+
+The methods for formula, data.frame(), and matrix() raise an error if the target column contains missing values.
+The method for DataBackend does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in mlr3torch,
+and constructing a task should not trigger this."><meta property="og:image" content="https://mlr3.mlr-org.com/logo.svg"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -68,7 +76,11 @@ This is a S3 generic. mlr3 ships with methods for the following objects:</p><ol>
 <li><p><code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></code>, <code><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame()</a></code>, <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix()</a></code>, and <a href="DataBackend.html">DataBackend</a>: provides an alternative to the
 constructor of <a href="TaskRegr.html">TaskRegr</a>.</p></li>
 <li><p><a href="TaskClassif.html">TaskClassif</a>: Calls <code><a href="convert_task.html">convert_task()</a></code>.</p></li>
-</ol></div>
+</ol><p>The methods for <code><a href="https://rdrr.io/r/stats/formula.html" class="external-link">formula</a></code>, <code><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame()</a></code>, and <code><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix()</a></code> raise an error if the target column contains missing values.
+The method for <a href="DataBackend.html">DataBackend</a> does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in <a href="https://CRAN.R-project.org/package=mlr3torch" class="external-link"><span class="pkg">mlr3torch</span></a>,
+and constructing a task should not trigger this.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>

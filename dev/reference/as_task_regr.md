@@ -18,6 +18,16 @@ a S3 generic. mlr3 ships with methods for the following objects:
     Calls
     [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md).
 
+The methods for [`formula`](https://rdrr.io/r/stats/formula.html),
+[`data.frame()`](https://rdrr.io/r/base/data.frame.html), and
+[`matrix()`](https://rdrr.io/r/base/matrix.html) raise an error if the
+target column contains missing values. The method for
+[DataBackend](https://mlr3.mlr-org.com/dev/reference/DataBackend.md)
+does not check the target column for missing values. Some backends load
+their data only on access, e.g. by downloading it in
+[mlr3torch](https://CRAN.R-project.org/package=mlr3torch), and
+constructing a task should not trigger this.
+
 ## Usage
 
 ``` r
