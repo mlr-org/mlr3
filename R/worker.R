@@ -236,10 +236,17 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
 
     fb = assert_learner(as_learner(fb))
     require_namespaces(fb$packages)
-    learner$state$fallback_state = with_fallback_config(learner, function(fb) {
+    fit_fallback = function(fb) {
       fb$train(task)
       fb$state
-    })
+    }
+    # a fallback that does not support the predict type of the learner is trained as configured,
+    # so that it only errs if it is needed for predictions
+    learner$state$fallback_state = if (learner$predict_type %in% fb$predict_types) {
+      with_fallback_config(learner, fit_fallback)
+    } else {
+      fit_fallback(fb)
+    }
 
     lg$debug("Fitted fallback learner '%s'", fb$id, learner = fb$clone())
   }

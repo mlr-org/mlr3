@@ -102,6 +102,23 @@ test_that("fallback uses the quantiles of the learner (#1646)", {
   expect_matrix(rr$prediction()$quantiles, any.missing = FALSE, ncols = 3L)
 })
 
+test_that("fallback that does not support the predict type of the learner only errs if needed", {
+  task = tsk("mtcars")
+  learner = lrn("regr.debug")
+  learner$encapsulate("try", lrn("regr.rpart"))
+  learner$predict_type = "quantiles"
+  learner$quantiles = c(0.1, 0.9)
+  learner$quantile_response = 0.1
+
+  learner$train(task)
+  expect_matrix(learner$predict(task)$quantiles, any.missing = FALSE, ncols = 2L)
+  expect_identical(learner$fallback$predict_type, "response")
+
+  learner$param_set$set_values(error_train = 1)
+  learner$train(task)
+  expect_error(learner$predict(task), "does not support predict type 'quantiles'")
+})
+
 test_that("fallback properties are checked", {
   learner = lrn("classif.featureless")
   fallback = lrn("classif.debug")
