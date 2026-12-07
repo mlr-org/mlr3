@@ -50,6 +50,10 @@
   with callbacks that write to `$data_extra` now stores the extra data
   with the experiment that produced it, instead of assigning it to
   another task, learner, or resampling.
+- fix: `TaskClassif$droplevels()` now leaves the task unchanged if it
+  fails because fewer than two levels of the target would remain.
+  Previously, the task kept a single class level and could no longer be
+  printed or trained on.
 - fix: `BenchmarkResult$filter()`, `$resample_result()`, and
   `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.

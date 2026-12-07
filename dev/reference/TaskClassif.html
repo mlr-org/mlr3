@@ -251,7 +251,8 @@ Always refers to the complete data set, even after filtering.</p></dd>
 <h3 id="taskclassif-droplevels-"><code>TaskClassif$droplevels()</code><a class="anchor" aria-label="anchor" href="#taskclassif-droplevels-"></a></h3>
 <p>Updates the cache of stored factor levels, removing all levels not present in the current set of active rows.
 <code>cols</code> defaults to all columns with storage type "factor" or "ordered".
-Also updates the task property <code>"twoclass"</code>/<code>"multiclass"</code>.</p><div class="section">
+Also updates the task property <code>"twoclass"</code>/<code>"multiclass"</code>.
+Raises an error and leaves the task unchanged if fewer than two levels of the target would remain.</p><div class="section">
 <h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">TaskClassif</span><span class="op">$</span><span class="fu">droplevels</span><span class="op">(</span>cols <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">

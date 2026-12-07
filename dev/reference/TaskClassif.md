@@ -241,7 +241,8 @@ Defaults to all rows with role `"use"`.
 Updates the cache of stored factor levels, removing all levels not
 present in the current set of active rows. `cols` defaults to all
 columns with storage type "factor" or "ordered". Also updates the task
-property `"twoclass"`/`"multiclass"`.
+property `"twoclass"`/`"multiclass"`. Raises an error and leaves the
+task unchanged if fewer than two levels of the target would remain.
 
 #### Usage
 
