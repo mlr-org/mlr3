@@ -9,6 +9,15 @@
   now raise an error if the target column contains missing values
   instead of showing a message
   ([\#1442](https://github.com/mlr-org/mlr3/issues/1442)).
+- feat:
+  [`default_fallback()`](https://mlr3.mlr-org.com/dev/reference/default_fallback.md)
+  now supports learners that inherit directly from `Learner`, e.g.,
+  [`mlr3pipelines::GraphLearner`](https://mlr3pipelines.mlr-org.com/reference/mlr_learners_graph.html),
+  by dispatching on their `task_type`. If no fallback learner is
+  available,
+  [`default_fallback()`](https://mlr3.mlr-org.com/dev/reference/default_fallback.md)
+  now raises an error instead of returning `NULL`
+  ([\#1545](https://github.com/mlr-org/mlr3/issues/1545)).
 - fix: Mutating a shallow clone of a task via `$rename()`,
   `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or
   `$positive` no longer modifies the column information of the original

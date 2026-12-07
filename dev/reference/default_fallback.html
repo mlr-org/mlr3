@@ -7,9 +7,17 @@
   };
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.5.0/font.css" rel="stylesheet"><link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/Roboto_Slab-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Create a Fallback Learner — default_fallback"><meta name="description" content="Create a fallback learner for a given learner.
 The function searches for a suitable fallback learner based on the task type.
-Additional checks are performed to ensure that the fallback learner supports the predict type."><meta property="og:description" content="Create a fallback learner for a given learner.
+Additional checks are performed to ensure that the fallback learner supports the predict type.
+Learners that inherit directly from Learner, e.g., GraphLearner of mlr3pipelines
+or AutoTuner of mlr3tuning, use the method of the learner class that is registered for their task type
+in mlr_reflections$task_types.
+An error is raised if no fallback learner is available for the task type of the learner."><meta property="og:description" content="Create a fallback learner for a given learner.
 The function searches for a suitable fallback learner based on the task type.
-Additional checks are performed to ensure that the fallback learner supports the predict type."><meta property="og:image" content="https://mlr3.mlr-org.com/logo.svg"><meta name="robots" content="noindex"></head><body>
+Additional checks are performed to ensure that the fallback learner supports the predict type.
+Learners that inherit directly from Learner, e.g., GraphLearner of mlr3pipelines
+or AutoTuner of mlr3tuning, use the method of the learner class that is registered for their task type
+in mlr_reflections$task_types.
+An error is raised if no fallback learner is available for the task type of the learner."><meta property="og:image" content="https://mlr3.mlr-org.com/logo.svg"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -56,6 +64,10 @@ Additional checks are performed to ensure that the fallback learner supports the
     <p>Create a fallback learner for a given learner.
 The function searches for a suitable fallback learner based on the task type.
 Additional checks are performed to ensure that the fallback learner supports the predict type.</p>
+<p>Learners that inherit directly from <a href="Learner.html">Learner</a>, e.g., <code>GraphLearner</code> of <a href="https://CRAN.R-project.org/package=mlr3pipelines" class="external-link"><span class="pkg">mlr3pipelines</span></a>
+or <code>AutoTuner</code> of <a href="https://CRAN.R-project.org/package=mlr3tuning" class="external-link"><span class="pkg">mlr3tuning</span></a>, use the method of the learner class that is registered for their task type
+in <code><a href="mlr_reflections.html">mlr_reflections$task_types</a></code>.
+An error is raised if no fallback learner is available for the task type of the learner.</p>
     </div>
 
     <div class="section level2">
@@ -83,7 +95,8 @@ The learner for which a fallback learner should be created.</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p><code>any</code><br>
-ignored.</p></dd>
+Passed on to the method of the learner class registered for the task type of the learner.
+Ignored by the methods of mlr3.</p></dd>
 
 </dl></div>
     <div class="section level2">
