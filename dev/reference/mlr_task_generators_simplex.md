@@ -6,8 +6,10 @@ for the simplex task in
 [`mlbench::mlbench.simplex()`](https://rdrr.io/pkg/mlbench/man/mlbench.simplex.html).
 
 Note that the generator implemented in
-[mlbench](https://CRAN.R-project.org/package=mlbench) returns fewer
-samples than requested.
+[mlbench](https://CRAN.R-project.org/package=mlbench) draws
+`round(n / 2^d)` observations for each of the `d + 1` classes, so the
+number of rows of the task usually differs from `n`. An error is raised
+if this results in a task without rows.
 
 ## Dictionary
 
@@ -30,7 +32,7 @@ or with the associated sugar function
 | center | logical | TRUE    | TRUE, FALSE | \-               |
 | d      | integer | 3       |             | \\\[1, \infty)\\ |
 | sd     | numeric | 0.1     |             | \\\[0, \infty)\\ |
-| sides  | integer | 1       |             | \\\[1, \infty)\\ |
+| sides  | numeric | 1       |             | \\\[0, \infty)\\ |
 
 ## See also
 
@@ -155,5 +157,5 @@ str(task$data())
 #>  $ x1: num  -0.496 -0.597 -0.695 -0.554 -0.41 ...
 #>  $ x2: num  -0.498 -0.223 -0.114 -0.207 -0.205 ...
 #>  $ x3: num  -0.115 -0.239 -0.245 -0.149 -0.299 ...
-#>  - attr(*, ".internal.selfref")=<pointer: 0x596ce1c26580> 
+#>  - attr(*, ".internal.selfref")=<pointer: 0x5e2b3d998580> 
 ```

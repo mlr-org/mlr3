@@ -5,6 +5,8 @@ A
 for the 2d normals task in
 [`mlbench::mlbench.2dnormals()`](https://rdrr.io/pkg/mlbench/man/mlbench.2dnormals.html).
 
+The default of the radius `r` is `sqrt(cl)`.
+
 ## Dictionary
 
 This
@@ -23,9 +25,9 @@ or with the associated sugar function
 |     |         |         |                  |
 |-----|---------|---------|------------------|
 | Id  | Type    | Default | Range            |
-| cl  | integer | \-      | \\\[2, \infty)\\ |
-| r   | numeric | \-      | \\\[1, \infty)\\ |
-| sd  | numeric | \-      | \\\[0, \infty)\\ |
+| cl  | integer | 2       | \\\[2, \infty)\\ |
+| r   | numeric | \-      | \\\[0, \infty)\\ |
+| sd  | numeric | 1       | \\\[0, \infty)\\ |
 
 ## See also
 
@@ -149,5 +151,5 @@ str(task$data())
 #>  $ y : Factor w/ 2 levels "A","B": 1 2 2 2 2 2 2 2 1 1 ...
 #>  $ x1: num  2.703 -1.226 -1.408 -0.387 -1.976 ...
 #>  $ x2: num  0.809 -1.259 0.402 0.193 -1.135 ...
-#>  - attr(*, ".internal.selfref")=<pointer: 0x596ce1c26580> 
+#>  - attr(*, ".internal.selfref")=<pointer: 0x5e2b3d998580> 
 ```

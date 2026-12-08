@@ -23,8 +23,8 @@ or with the associated sugar function
 |     |         |         |                  |
 |-----|---------|---------|------------------|
 | Id  | Type    | Default | Range            |
-| sd1 | numeric | \-      | \\\[0, \infty)\\ |
-| sd2 | numeric | \-      | \\\[0, \infty)\\ |
+| sd1 | numeric | 0.1     | \\\[0, \infty)\\ |
+| sd2 | numeric | 0.05    | \\\[0, \infty)\\ |
 
 ## See also
 
@@ -148,5 +148,5 @@ str(task$data())
 #>  $ y : Factor w/ 4 levels "A","B","C","D": 1 1 1 1 1 1 1 1 1 1 ...
 #>  $ x1: num  -0.743 -0.755 -0.931 -0.886 -0.702 ...
 #>  $ x2: num  0.927 1.01 1.013 1.259 1.041 ...
-#>  - attr(*, ".internal.selfref")=<pointer: 0x596ce1c26580> 
+#>  - attr(*, ".internal.selfref")=<pointer: 0x5e2b3d998580> 
 ```

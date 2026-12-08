@@ -28,6 +28,9 @@
   `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer
   masked by fallback learners under encapsulation
   ([\#1500](https://github.com/mlr-org/mlr3/issues/1500)).
+- fix: `tgen("moons")` now raises an error that names the missing
+  parameter if `sigma` is not set. Previously, `$generate()` failed with
+  “invalid arguments”.
 - fix: `Resampling$instantiate()` on a task without groups now drops the
   groups of a task the resampling was instantiated on before.
   Previously, `$train_set()` and `$test_set()` translated the row ids
@@ -45,6 +48,11 @@
   predictions were stored under the original learner, and a learner
   assigned in a later stage was silently ignored. Callbacks can still
   modify the learner in place, e.g. write to `context$learner$state`.
+- fix: `tgen("simplex")` now raises an informative error if `n` is too
+  small for the dimension `d` to draw at least one observation per
+  class. Previously, `$generate()` failed with an assertion on the
+  levels of the target. The id of the generated task now contains the
+  number of rows of the task instead of `n`.
 - fix: `lrn("regr.featureless")` with `robust = TRUE` and observation
   weights now returns the same weighted median and MAD if all weights
   are multiplied by a constant. Previously, the result depended on
@@ -73,9 +81,17 @@
   [`assert_learners()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md)
   now checks the argument `task_type`. Previously, the argument was
   ignored.
+- fix: `tgen("2dnormals")`, `tgen("simplex")`, and `tgen("spirals")` now
+  accept all values that mlbench accepts for the radius `r` (lower bound
+  0 instead of 1), the side length `sides`, and the number of `cycles`
+  (numeric instead of integer). The defaults of `cl`, `sd`, `sd1`, and
+  `sd2` of `tgen("2dnormals")` and `tgen("smiley")` are now documented.
 - fix: `BenchmarkResult$filter()`, `$resample_result()`, and
   `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
+- fix: `tgen("xor")` now documents the default `d = 2` and rejects
+  `d = 1`. Previously, the default was documented as `d = 1`, and
+  `d = 1` was accepted but failed in `$generate()`.
 - fix: `lrn("regr.debug")` with `predict_missing` and predict type
   `"se"` now returns missing values for the same observations in the
   response and the standard error.
