@@ -140,6 +140,15 @@
   `data.frame`, `matrix`, or `formula`. Previously, misspelled arguments
   like `positve` were silently ignored.
 - fix:
+  [`resample()`](https://mlr3.mlr-org.com/dev/reference/resample.md) and
+  [`benchmark()`](https://mlr3.mlr-org.com/dev/reference/benchmark.md)
+  with `allow_hotstart = TRUE` now find the hotstart learners if the
+  task has an internal validation task and the learner does not
+  validate. Previously, the hash of the task used for the lookup
+  included the internal validation task, which is removed before
+  training, so no learner was found and all models were trained from
+  scratch.
+- fix:
   [`as_prediction_classif()`](https://mlr3.mlr-org.com/dev/reference/as_prediction_classif.md)
   and
   [`as_prediction_regr()`](https://mlr3.mlr-org.com/dev/reference/as_prediction_regr.md)
