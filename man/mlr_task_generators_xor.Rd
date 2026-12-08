@@ -19,7 +19,7 @@ tgen("xor")
 \section{Parameters}{
 \tabular{llll}{
    Id \tab Type \tab Default \tab Range \cr
-   d \tab integer \tab 1 \tab \eqn{[1, \infty)}{[1, Inf)} \cr
+   d \tab integer \tab 2 \tab \eqn{[2, \infty)}{[2, Inf)} \cr
 }
 }
 

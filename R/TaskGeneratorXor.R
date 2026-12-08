@@ -25,7 +25,7 @@ TaskGeneratorXor = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        d = p_int(1L, default = 1L)
+        d = p_int(2L, default = 2L)
       )
 
       super$initialize(
