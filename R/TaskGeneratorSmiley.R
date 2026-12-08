@@ -25,8 +25,8 @@ TaskGeneratorSmiley = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        sd1 = p_dbl(0L),
-        sd2 = p_dbl(0L)
+        sd1 = p_dbl(0, default = 0.1),
+        sd2 = p_dbl(0, default = 0.05)
       )
 
       super$initialize(

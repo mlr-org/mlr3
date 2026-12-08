@@ -22,6 +22,16 @@ test_that("as.data.table(mlr_task_generators)", {
   expect_character(tab$key, unique = TRUE, any.missing = FALSE)
 })
 
+test_that("parameter ranges match mlbench", {
+  skip_if_not_installed("mlbench")
+  expect_equal(tgen("2dnormals", r = 0.5)$generate(10)$nrow, 10L)
+  expect_equal(tgen("spirals", cycles = 1.5)$generate(10)$nrow, 10L)
+  expect_equal(tgen("simplex", sides = 0.5)$generate(32)$nrow, 16L)
+
+  expect_equal(tgen("2dnormals")$param_set$default[c("cl", "sd")], list(cl = 2L, sd = 1))
+  expect_equal(tgen("smiley")$param_set$default, list(sd1 = 0.1, sd2 = 0.05))
+})
+
 test_that("sugar functions", {
   expect_task_generator(tgen("xor"))
   expect_list(tgens(c("xor", "smiley")), "TaskGenerator")

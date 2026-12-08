@@ -23,6 +23,8 @@
   Previously, the task kept a single class level and could no longer be printed or trained on.
 * fix: `assert_learners()` now checks the argument `task_type`.
   Previously, the argument was ignored.
+* fix: `tgen("2dnormals")`, `tgen("simplex")`, and `tgen("spirals")` now accept all values that mlbench accepts for the radius `r` (lower bound 0 instead of 1), the side length `sides`, and the number of `cycles` (numeric instead of integer).
+  The defaults of `cl`, `sd`, `sd1`, and `sd2` of `tgen("2dnormals")` and `tgen("smiley")` are now documented.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
 * fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
