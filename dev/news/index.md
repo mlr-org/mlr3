@@ -161,6 +161,11 @@
   no longer fail if the task has a positive class and the new target is
   a different column. The positive class is now only kept if it is a
   class of the new binary target.
+- fix:
+  [`assert_validate()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md)
+  now rejects the validation ratios 0 and 1, so that setting `$validate`
+  of a learner to one of them raises an error. Previously, the error was
+  raised during training and did not mention `validate`.
 - fix: `lrn("regr.featureless")` now declares `FALSE` as the default of
   `robust`, as documented.
 - fix: `lrn("regr.featureless")` now declares `FALSE` as the default of
