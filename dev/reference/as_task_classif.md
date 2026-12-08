@@ -77,6 +77,9 @@ as_task_classif(
   ...
 )
 
+# S3 method for class 'TaskUnsupervised'
+as_task_classif(x, target, drop_levels = TRUE, ...)
+
 # S3 method for class 'formula'
 as_task_classif(
   x,

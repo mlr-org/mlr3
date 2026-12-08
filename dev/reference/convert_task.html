@@ -75,7 +75,8 @@ A <a href="Task.html">Task</a> to be converted.</p></dd>
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
 <dd><p>(<code>character(1)</code>)<br>
 New target to be set, must be a column in the <code>intask</code> data.
-If <code>NULL</code>, no new target is set, and task is converted as-is.</p></dd>
+If <code>NULL</code>, no new target is set, and task is converted as-is.
+Ignored if the new task type has no target, e.g. <code>"unsupervised"</code>.</p></dd>
 
 
 <dt id="arg-new-type">new_type<a class="anchor" aria-label="anchor" href="#arg-new-type"></a></dt>

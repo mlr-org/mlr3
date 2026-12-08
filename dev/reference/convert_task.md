@@ -26,7 +26,8 @@ convert_task(
 
   (`character(1)`)  
   New target to be set, must be a column in the `intask` data. If
-  `NULL`, no new target is set, and task is converted as-is.
+  `NULL`, no new target is set, and task is converted as-is. Ignored if
+  the new task type has no target, e.g. `"unsupervised"`.
 
 - new_type:
 

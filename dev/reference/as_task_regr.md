@@ -66,6 +66,9 @@ as_task_regr(
 # S3 method for class 'TaskClassif'
 as_task_regr(x, target, drop_original_target = FALSE, drop_levels = TRUE, ...)
 
+# S3 method for class 'TaskUnsupervised'
+as_task_regr(x, target, drop_levels = TRUE, ...)
+
 # S3 method for class 'formula'
 as_task_regr(
   x,

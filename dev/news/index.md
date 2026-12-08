@@ -95,6 +95,17 @@
   hotstarting and only updates `iter`. Previously, the model was rebuilt
   without the fields written by `check_pid`, `count_marshaling`, and
   `save_tasks`, and the response was drawn again without the weights.
+- fix:
+  [`as_task_unsupervised()`](https://mlr3.mlr-org.com/dev/reference/as_task_unsupervised.md)
+  now converts supervised tasks to a `TaskUnsupervised` instead of
+  returning them unchanged.
+  [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
+  now supports `new_type = "unsupervised"` and no longer warns when
+  converting an unsupervised task.
+  [`as_task_classif()`](https://mlr3.mlr-org.com/dev/reference/as_task_classif.md)
+  and
+  [`as_task_regr()`](https://mlr3.mlr-org.com/dev/reference/as_task_regr.md)
+  gained methods for `TaskUnsupervised`.
 - fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now
   returns the number of resampling iterations with at least one warning
   or error, as documented, instead of the total number of warnings or
