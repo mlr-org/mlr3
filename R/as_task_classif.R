@@ -5,12 +5,17 @@
 #' This is a S3 generic. mlr3 ships with methods for the following objects:
 #'
 #' 1. [TaskClassif]: returns the object as-is, possibly cloned.
-#'    If `target` names a column other than the current target, [convert_task()] is called.
+#'    Use [convert_task()] to change the target.
 #' 2. [`formula`], [data.frame()], [matrix()], and [DataBackend]: provides an alternative to the
 #'    constructor of [TaskClassif].
 #' 3. [TaskRegr]: Calls [convert_task()].
 #'
 #' Note that the target column will be converted to a `factor()`, if possible.
+#'
+#' The methods for [`formula`], [data.frame()], and [matrix()] raise an error if the target column contains missing values.
+#' The method for [DataBackend] does not check the target column for missing values.
+#' Some backends load their data only on access, e.g. by downloading it in \CRANpkg{mlr3torch},
+#' and constructing a task should not trigger this.
 #'
 #' @inheritParams as_task
 #'
@@ -25,28 +30,10 @@ as_task_classif = function(x, ...) {
 #' @rdname as_task_classif
 #' @export
 # nolint next
-as_task_classif.TaskClassif = function(
-  x,
-  clone = FALSE,
-  target = NULL,
-  drop_original_target = FALSE,
-  drop_levels = TRUE,
-  ...
-) {
+as_task_classif.TaskClassif = function(x, clone = FALSE, ...) {
   assert_flag(clone)
   assert_empty_ellipsis(...)
-
-  if (is.null(target) || identical(target, x$target_names)) {
-    return(if (clone) x$clone(deep = TRUE) else x)
-  }
-
-  convert_task(
-    intask = x,
-    target = target,
-    new_type = "classif",
-    drop_original_target = drop_original_target,
-    drop_levels = drop_levels
-  )
+  if (clone) x$clone(deep = TRUE) else x
 }
 
 #' @rdname as_task_classif
@@ -68,6 +55,7 @@ as_task_classif.data.frame = function(
   ...
 ) {
   force(id)
+  assert_empty_ellipsis(...)
 
   assert_data_frame(x, min.rows = 1L, min.cols = 1L, col.names = "unique")
   assert_choice(target, names(x))
@@ -125,6 +113,13 @@ as_task_classif.DataBackend = function(
 # nolint next
 as_task_classif.TaskRegr = function(x, target, drop_original_target = FALSE, drop_levels = TRUE, ...) {
   convert_task(intask = x, target = target, new_type = "classif", drop_original_target = drop_original_target, drop_levels = drop_levels)
+}
+
+#' @rdname as_task_classif
+#' @export
+# nolint next
+as_task_classif.TaskUnsupervised = function(x, target, drop_levels = TRUE, ...) {
+  convert_task(intask = x, target = target, new_type = "classif", drop_levels = drop_levels)
 }
 
 #' @rdname as_task_classif
