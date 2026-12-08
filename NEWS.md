@@ -13,6 +13,9 @@
 * BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
   Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
   Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
+* fix: `tgen("simplex")` now raises an informative error if `n` is too small for the dimension `d` to draw at least one observation per class.
+  Previously, `$generate()` failed with an assertion on the levels of the target.
+  The id of the generated task now contains the number of rows of the task instead of `n`.
 * fix: `lrn("regr.featureless")` with `robust = TRUE` and observation weights now returns the same weighted median and MAD if all weights are multiplied by a constant.
   Previously, the result depended on rounding errors in the cumulated weights.
 * fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
