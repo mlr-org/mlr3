@@ -1,5 +1,5 @@
 test_that("extract_pkgs works", {
-  skip_if_not_installed("remotes")
+  skip_if_not_installed("pak")
 
   # this is a noop, mlr3 is stripped from required packages
   expect_character(install_pkgs("mlr3"), len = 0)
@@ -43,7 +43,7 @@ test_that("extract_pkgs works", {
 })
 
 test_that("extract_pkgs and install_pkgs work on empty input", {
-  skip_if_not_installed("remotes")
+  skip_if_not_installed("pak")
 
   expect_identical(extract_pkgs(list()), character())
   expect_identical(extract_pkgs(list(list())), character())
@@ -56,8 +56,24 @@ test_that("extract_pkgs fails for unsupported objects", {
   expect_error(extract_pkgs(list(lrn("regr.rpart"), 1)), "class 'numeric'", class = "Mlr3ErrorInput")
 })
 
-test_that("install_pkgs does not update mlr3 from a repository with a reference", {
-  skip_if_not_installed("remotes")
+test_that("install_pkgs filters duplicates and mlr3", {
+  skip_if_not_installed("pak")
 
-  expect_character(install_pkgs(c("mlr-org/mlr3@main", "mlr-org/mlr3#1", "mlr3")), len = 0L)
+  installed = NULL
+  local_mocked_bindings(pkg_install = function(pkg, ...) installed <<- pkg, .package = "pak")
+
+  expect_character(install_pkgs(c("mlr3", "mlr-org/mlr3")), len = 0L)
+  expect_null(installed)
+
+  res = install_pkgs(c("rpart", "mlr3", "mlr-org/mlr3learners", "mlr3learners"))
+  expect_set_equal(res, c("rpart", "mlr3learners"))
+  expect_set_equal(installed, c("rpart", "mlr-org/mlr3learners"))
+
+  res = install_pkgs(c("mlr-org/mlr3learners", "mlr-org/mlr3learners@some_branch", "mlr-org/mlr3filters#1"))
+  expect_set_equal(res, c("mlr3learners", "mlr3filters"))
+  expect_set_equal(installed, c("mlr-org/mlr3learners@some_branch", "mlr-org/mlr3filters#1"))
+
+  res = install_pkgs(c("mlr3", "mlr-org/mlr3@some_branch"))
+  expect_identical(res, "mlr3")
+  expect_identical(installed, "mlr-org/mlr3@some_branch")
 })
