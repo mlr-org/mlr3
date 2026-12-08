@@ -6,6 +6,8 @@
 #' @description
 #' A [TaskGenerator] for the 2d normals task in [mlbench::mlbench.2dnormals()].
 #'
+#' The default of the radius `r` is `sqrt(cl)`.
+#'
 #' @templateVar id 2dnormals
 #' @template task_generator
 #'
@@ -25,9 +27,9 @@ TaskGenerator2DNormals = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        cl = p_int(2L),
-        r = p_dbl(1L),
-        sd = p_dbl(0L)
+        cl = p_int(2L, default = 2L),
+        r = p_dbl(0),
+        sd = p_dbl(0, default = 1)
       )
 
       super$initialize(

@@ -31,7 +31,7 @@ TaskGeneratorSimplex = R6Class(
         center = p_lgl(default = TRUE),
         d = p_int(1L, default = 3L),
         sd = p_dbl(0, default = 0.1),
-        sides = p_int(1L, default = 1L)
+        sides = p_dbl(0, default = 1)
       )
 
       super$initialize(
