@@ -78,6 +78,15 @@
   Use
   [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
   to change the target.
+- fix:
+  [`assert_learner()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md),
+  [`assert_measure()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md),
+  [`assert_learnable()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md),
+  and
+  [`assert_predictable()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md)
+  now raise an informative error for a task type that is not registered
+  in `mlr_reflections$task_types`. Previously, they failed with
+  “argument is of length zero”.
 - fix: [`print()`](https://rdrr.io/r/base/print.html) for the result of
   [`score_roc_measures()`](https://mlr3.mlr-org.com/dev/reference/score_roc_measures.md)
   now shows the confusion matrix with the truth in rows and the
