@@ -9,6 +9,8 @@
   Previously, `$train_set()` and `$test_set()` translated the row ids with the groups of the earlier task and returned wrong row ids.
 * fix: `lrn("classif.debug")` and `lrn("regr.debug")` with `predict_missing_type = "omit"` now omit the share of predictions given by `predict_missing`.
   Previously, this share was returned and the rest was omitted.
+* fix: Task generators based on mlbench now always assign the same label to the same class and return a task with all classes as levels.
+  Previously, the labels were assigned in the order of the classes that were drawn, so that for a small `n` the label `"B"` of `tgen("2dnormals", cl = 5)` could refer to class 5, and `$generate(1)` failed.
 * fix: `BenchmarkResult$combine()` and `c()` no longer fail if the benchmark result to add is empty.
 * BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
   Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
