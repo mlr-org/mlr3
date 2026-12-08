@@ -833,6 +833,23 @@ test_that("task hashes during resample", {
   expect_equal(resampling_task_hashes(task, resampling, learner), task$hash)
 })
 
+test_that("task hashes during resample match the task of the worker", {
+  resampling = rsmp("cv", folds = 2L)
+  walk(list(NULL, "test", "predefined"), function(validate) {
+    task = tsk("iris")
+    if (!identical(validate, "test")) {
+      task$internal_valid_task = 1:20
+    }
+    resampling$instantiate(task)
+    learner = lrn("classif.debug", validate = validate)
+    rr = resample(task, learner, resampling, store_models = TRUE)
+    expect_equal(
+      resampling_task_hashes(task, resampling, learner),
+      map_chr(rr$learners, function(learner) learner$state$task_hash)
+    )
+  })
+})
+
 test_that("integer vector can be passed to internal_valid_task", {
   task = tsk("iris")$filter(1:5)
   task$internal_valid_task = 5

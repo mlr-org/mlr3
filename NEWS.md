@@ -40,6 +40,8 @@
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
   Previously, misspelled arguments like `positve` were silently ignored.
+* fix: `resample()` and `benchmark()` with `allow_hotstart = TRUE` now find the hotstart learners if the task has an internal validation task and the learner does not validate.
+  Previously, the hash of the task used for the lookup included the internal validation task, which is removed before training, so no learner was found and all models were trained from scratch.
 * fix: `as_prediction_classif()` and `as_prediction_regr()` now store all columns that are not reserved prediction columns as extra data, so predictions with extra data survive the round trip through `as.data.table()`.
   `as_prediction_regr()` now also reconstructs quantile predictions from columns named `q<prob>` and raises an error for tables with a `distr` column.
   `PredictionClassif` and `PredictionRegr` now reject extra data whose names collide with reserved prediction columns (#1517).
