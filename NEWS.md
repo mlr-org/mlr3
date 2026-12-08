@@ -25,11 +25,14 @@
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
   Previously, arguments like `target` were silently ignored and the task was returned with its old target.
   Use `convert_task()` to change the target.
+* fix: `assert_learner()`, `assert_measure()`, `assert_learnable()`, and `assert_predictable()` now raise an informative error for a task type that is not registered in `mlr_reflections$task_types`.
+  Previously, they failed with "argument is of length zero".
 * fix: `print()` for the result of `score_roc_measures()` now shows the confusion matrix with the truth in rows and the prediction in columns, as labeled.
   Previously, the counts of false positives and false negatives were shown in each other's place.
   `score_roc_measures()` now returns unnamed scores, ignores observation weights so that the measures match the returned confusion matrix, and raises an error for predictions that are not binary classification predictions.
 * fix: `LearnerRegr`'s `$hash` and `$phash` now include `$quantiles` and `$quantile_response`, so learners predicting different quantiles are no longer treated as identical, e.g., when combining resample results (#1518).
   Subclasses of `Learner` can now add fields to the hash via the private field `$.extra_hash`.
+* fix: `Prediction$score()` and `Measure$score()` no longer warn that a measure is "missing predict type 'NA'" if the measure does not use a predict type.
 * fix: `default_fallback()` no longer raises an error for learners with predict type `"quantiles"` whose `$quantiles` are not set (#1646).
   The fallback learner now uses the `$quantiles` and `$quantile_response` of the learner when it is trained and when it predicts, so quantiles set or changed after `$encapsulate()` are respected.
 * fix: `lrn("classif.debug")` now continues from the stored model when hotstarting and only updates `iter`.
@@ -40,11 +43,15 @@
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
   Previously, misspelled arguments like `positve` were silently ignored.
+* fix: `resample()` and `benchmark()` with `allow_hotstart = TRUE` now find the hotstart learners if the task has an internal validation task and the learner does not validate.
+  Previously, the hash of the task used for the lookup included the internal validation task, which is removed before training, so no learner was found and all models were trained from scratch.
 * fix: `as_prediction_classif()` and `as_prediction_regr()` now store all columns that are not reserved prediction columns as extra data, so predictions with extra data survive the round trip through `as.data.table()`.
   `as_prediction_regr()` now also reconstructs quantile predictions from columns named `q<prob>` and raises an error for tables with a `distr` column.
   `PredictionClassif` and `PredictionRegr` now reject extra data whose names collide with reserved prediction columns (#1517).
 * fix: `convert_task()`, `as_task_classif()`, and `as_task_regr()` no longer fail if the task has a positive class and the new target is a different column.
   The positive class is now only kept if it is a class of the new binary target.
+* fix: `assert_validate()` now rejects the validation ratios 0 and 1, so that setting `$validate` of a learner to one of them raises an error.
+  Previously, the error was raised during training and did not mention `validate`.
 * fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented.
 * fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented, and no longer initializes it in `$param_set$values`.
   Previously, the declared default was `TRUE`, and a learner with `robust` unset predicted the median.
@@ -54,6 +61,7 @@
 * fix: `lrn("classif.rpart")` and `lrn("regr.rpart")` now raise an informative error if the task has no features.
 * fix: `lrn("classif.debug")` now checks that `sleep_train` and `sleep_predict` are functions, and computes the internal validation scores if `predict_missing` is set.
   `lrn("classif.debug")` and `lrn("regr.debug")` no longer fail if `predict_missing_type` is set without `predict_missing`.
+* fix: `as_learner()` with `clone = TRUE` and `discard_state = TRUE` no longer removes the state of the input learner if cloning fails or is interrupted.
 * fix: `rsmp("cv")` and `rsmp("repeated_cv")` on a stratified task now create folds whose sizes differ by at most one observation.
   Previously, each stratum assigned its remainder to the first folds, so that e.g. 10 strata with 11 observations each and 10 folds resulted in one fold with 20 and nine folds with 10 observations.
   Stratified instances created with the same seed differ from those of earlier versions.

@@ -123,8 +123,9 @@ test_matching_task_type = function(task_type, object, class) {
     return(TRUE)
   }
 
+  # a task type that is not registered in the reflections cannot match
   cl_object = fget_key(mlr_reflections$task_types, object$task_type, class, "type")
-  cl_task_type == cl_object
+  length(cl_task_type) == 1L && length(cl_object) == 1L && isTRUE(cl_task_type == cl_object)
 }
 
 
@@ -368,7 +369,11 @@ assert_measure = function(measure, task = NULL, learner = NULL, prediction = NUL
 
   if (!is.null(prediction) && is.null(learner)) {
     # same as above but works without learner e.g. measure$score(prediction)
-    if (measure$check_prerequisites != "ignore" && measure$predict_type %nin% prediction$predict_types) {
+    if (
+      measure$check_prerequisites != "ignore" &&
+        !is_scalar_na(measure$predict_type) &&
+        measure$predict_type %nin% prediction$predict_types
+    ) {
       warning_config("Measure '%s' is missing predict type '%s' of prediction", measure$id, measure$predict_type)
     }
   }

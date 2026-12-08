@@ -440,6 +440,20 @@ test_that("properties are also checked on validation task", {
   expect_error(learner$train(task), "missing values")
 })
 
+test_that("assert_validate checks the bounds of the ratio", {
+  expect_equal(assert_validate(0.3), 0.3)
+  expect_equal(assert_validate("test"), "test")
+  expect_equal(assert_validate("predefined"), "predefined")
+  expect_null(assert_validate(NULL))
+  expect_error(assert_validate(0), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(1), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(1.5), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(NA_real_))
+  expect_error(assert_validate(c(0.2, 0.3)))
+  expect_error(assert_validate("train"))
+  expect_error(lrn("classif.debug", validate = 1), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+})
+
 test_that("validate changes phash and hash", {
   l1 = lrn("classif.debug")
   l2 = lrn("classif.debug")
