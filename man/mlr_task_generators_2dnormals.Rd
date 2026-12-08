@@ -8,6 +8,7 @@
 A \link{TaskGenerator} for the 2d normals task in \code{\link[mlbench:mlbench.2dnormals]{mlbench::mlbench.2dnormals()}}.
 
 The classes are labeled with letters, so the number of classes \code{cl} is limited to 26.
+The default of the radius \code{r} is \code{sqrt(cl)}.
 }
 \section{Dictionary}{
 
@@ -21,9 +22,9 @@ tgen("2dnormals")
 \section{Parameters}{
 \tabular{llll}{
    Id \tab Type \tab Default \tab Range \cr
-   cl \tab integer \tab - \tab \eqn{[2, 26]}{[2, 26]} \cr
-   r \tab numeric \tab - \tab \eqn{[1, \infty)}{[1, Inf)} \cr
-   sd \tab numeric \tab - \tab \eqn{[0, \infty)}{[0, Inf)} \cr
+   cl \tab integer \tab 2 \tab \eqn{[2, 26]}{[2, 26]} \cr
+   r \tab numeric \tab - \tab \eqn{[0, \infty)}{[0, Inf)} \cr
+   sd \tab numeric \tab 1 \tab \eqn{[0, \infty)}{[0, Inf)} \cr
 }
 }
 

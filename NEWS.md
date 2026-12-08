@@ -13,8 +13,13 @@
 * BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
   Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
   Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
+* fix: `tgen("simplex")` now raises an informative error if `n` is too small for the dimension `d` to draw at least one observation per class.
+  Previously, `$generate()` failed with an assertion on the levels of the target.
+  The id of the generated task now contains the number of rows of the task instead of `n`.
 * fix: `lrn("regr.featureless")` with `robust = TRUE` and observation weights now returns the same weighted median and MAD if all weights are multiplied by a constant.
   Previously, the result depended on rounding errors in the cumulated weights.
+* fix: `$plot()` of task generators now checks the number of samples `n`.
+  Previously, values like `n = 0` resulted in errors like "subscript out of bounds".
 * fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
   Previously, levels set with `$set_levels()` were reset to the levels of the backend, so that values removed from the task reappeared.
   `drop_levels = TRUE` now only drops unused levels of the target, as documented, and no longer the unused levels of features.
@@ -23,8 +28,12 @@
   Previously, the task kept a single class level and could no longer be printed or trained on.
 * fix: `assert_learners()` now checks the argument `task_type`.
   Previously, the argument was ignored.
+* fix: `tgen("2dnormals")`, `tgen("simplex")`, and `tgen("spirals")` now accept all values that mlbench accepts for the radius `r` (lower bound 0 instead of 1), the side length `sides`, and the number of `cycles` (numeric instead of integer).
+  The defaults of `cl`, `sd`, `sd1`, and `sd2` of `tgen("2dnormals")` and `tgen("smiley")` are now documented.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
+* fix: `tgen("xor")` now documents the default `d = 2` and rejects `d = 1`.
+  Previously, the default was documented as `d = 1`, and `d = 1` was accepted but failed in `$generate()`.
 * fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
   Previously, arguments like `target` were silently ignored and the task was returned with its old target.

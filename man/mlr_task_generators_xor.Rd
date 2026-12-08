@@ -21,7 +21,7 @@ tgen("xor")
 \section{Parameters}{
 \tabular{llll}{
    Id \tab Type \tab Default \tab Range \cr
-   d \tab integer \tab 1 \tab \eqn{[1, 5]}{[1, 5]} \cr
+   d \tab integer \tab 2 \tab \eqn{[2, 5]}{[2, 5]} \cr
 }
 }
 

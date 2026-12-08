@@ -27,7 +27,7 @@ TaskGeneratorXor = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        d = p_int(1L, 5L, default = 1L)
+        d = p_int(2L, 5L, default = 2L)
       )
 
       super$initialize(
@@ -49,6 +49,8 @@ TaskGeneratorXor = R6Class(
     #' @param ... (any)\cr
     #'   Additional arguments passed to [plot()].
     plot = function(n = 200L, pch = 19L, ...) {
+      n = assert_count(n, positive = TRUE, coerce = TRUE)
+      require_namespaces(self$packages)
       plot(private$.generate_obj(n), pch = pch, ...)
     }
   ),
