@@ -62,6 +62,10 @@
   fails because fewer than two levels of the target would remain.
   Previously, the task kept a single class level and could no longer be
   printed or trained on.
+- fix:
+  [`assert_learners()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md)
+  now checks the argument `task_type`. Previously, the argument was
+  ignored.
 - fix: `BenchmarkResult$filter()`, `$resample_result()`, and
   `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
