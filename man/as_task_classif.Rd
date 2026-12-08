@@ -88,7 +88,8 @@ If \code{FALSE} (default), the original target is added as a feature.
 Otherwise the original target is dropped.}
 
 \item{drop_levels}{(\code{logical(1)})\cr
-If \code{TRUE} (default), unused levels of the new target variable are dropped.}
+If \code{TRUE} (default), unused levels of the new target variable are dropped.
+The levels of all other columns are taken from \code{intask}.}
 
 \item{data}{(\code{data.frame()})\cr
 Data frame containing all columns referenced in formula \code{x}.}
@@ -107,6 +108,11 @@ constructor of \link{TaskClassif}.
 }
 
 Note that the target column will be converted to a \code{factor()}, if possible.
+
+The methods for \code{\link{formula}}, \code{\link[=data.frame]{data.frame()}}, and \code{\link[=matrix]{matrix()}} raise an error if the target column contains missing values.
+The method for \link{DataBackend} does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in \CRANpkg{mlr3torch},
+and constructing a task should not trigger this.
 }
 \examples{
 as_task_classif(palmerpenguins::penguins, target = "species")
