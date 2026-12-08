@@ -31,6 +31,9 @@
   The fallback learner now uses the `$quantiles` and `$quantile_response` of the learner when it is trained and when it predicts, so quantiles set or changed after `$encapsulate()` are respected.
 * fix: `lrn("classif.debug")` now continues from the stored model when hotstarting and only updates `iter`.
   Previously, the model was rebuilt without the fields written by `check_pid`, `count_marshaling`, and `save_tasks`, and the response was drawn again without the weights.
+* fix: `as_task_unsupervised()` now converts supervised tasks to a `TaskUnsupervised` instead of returning them unchanged.
+  `convert_task()` now supports `new_type = "unsupervised"` and no longer warns when converting an unsupervised task.
+  `as_task_classif()` and `as_task_regr()` gained methods for `TaskUnsupervised`.
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
   Previously, misspelled arguments like `positve` were silently ignored.
