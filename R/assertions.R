@@ -123,8 +123,9 @@ test_matching_task_type = function(task_type, object, class) {
     return(TRUE)
   }
 
+  # a task type that is not registered in the reflections cannot match
   cl_object = fget_key(mlr_reflections$task_types, object$task_type, class, "type")
-  cl_task_type == cl_object
+  length(cl_task_type) == 1L && length(cl_object) == 1L && isTRUE(cl_task_type == cl_object)
 }
 
 
