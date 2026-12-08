@@ -28,19 +28,26 @@ print_data_table = function(x, hidden_columns) {
   hidden_columns = intersect(names(x), hidden_columns)
   extra_class = class(x)[1L]
   set_data_table_class(x)
+  # the class is changed by reference, so it must be restored if printing fails
+  on.exit(set_data_table_class(x, extra_class), add = TRUE)
   print(x[, .SD, .SDcols = !hidden_columns])
   if (length(hidden_columns)) {
     catf(str_indent("Hidden columns:", hidden_columns))
   }
-  set_data_table_class(x, extra_class)
+  invisible(x)
 }
 
 clone_without = function(x, y) {
   y_prev = x[[y]]
+  # x is modified by reference, so the field must be restored if cloning fails or is interrupted
+  on.exit(
+    {
+      x[[y]] = y_prev
+    },
+    add = TRUE
+  )
   x[[y]] = NULL
-  x2 = x$clone(deep = TRUE)
-  x[[y]] = y_prev
-  x2
+  x$clone(deep = TRUE)
 }
 
 clone_rep = function(x, n) {

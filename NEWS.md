@@ -61,6 +61,7 @@
 * fix: `lrn("classif.rpart")` and `lrn("regr.rpart")` now raise an informative error if the task has no features.
 * fix: `lrn("classif.debug")` now checks that `sleep_train` and `sleep_predict` are functions, and computes the internal validation scores if `predict_missing` is set.
   `lrn("classif.debug")` and `lrn("regr.debug")` no longer fail if `predict_missing_type` is set without `predict_missing`.
+* fix: `as_learner()` with `clone = TRUE` and `discard_state = TRUE` no longer removes the state of the input learner if cloning fails or is interrupted.
 * fix: `rsmp("cv")` and `rsmp("repeated_cv")` on a stratified task now create folds whose sizes differ by at most one observation.
   Previously, each stratum assigned its remainder to the first folds, so that e.g. 10 strata with 11 observations each and 10 folds resulted in one fold with 20 and nine folds with 10 observations.
   Stratified instances created with the same seed differ from those of earlier versions.
