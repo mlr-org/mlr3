@@ -17,6 +17,19 @@ test_that("mlr_task_generators", {
   }
 })
 
+test_that("number of classes is limited to the number of labels", {
+  skip_if_not_installed("mlbench")
+  expect_error(tgen("2dnormals", cl = 27), "cl")
+  expect_error(tgen("xor", d = 6), "d")
+  expect_error(tgen("simplex", d = 26), "d")
+
+  task = tgen("2dnormals", cl = 26)$generate(2000)
+  expect_false(anyNA(task$truth()))
+  task = tgen("xor", d = 5)$generate(2000)
+  expect_false(anyNA(task$truth()))
+  expect_equal(task$class_names, LETTERS[1:16])
+})
+
 test_that("as.data.table(mlr_task_generators)", {
   tab = as.data.table(mlr_task_generators)
   expect_data_table(tab, min.cols = 2L)

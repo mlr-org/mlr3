@@ -6,6 +6,8 @@
 \title{XOR Classification Task Generator}
 \description{
 A \link{TaskGenerator} for the xor task in \code{\link[mlbench:mlbench.xor]{mlbench::mlbench.xor()}}.
+
+The task has \code{2^(d - 1)} classes, which are labeled with letters, so \code{d} is limited to 5.
 }
 \section{Dictionary}{
 
@@ -19,7 +21,7 @@ tgen("xor")
 \section{Parameters}{
 \tabular{llll}{
    Id \tab Type \tab Default \tab Range \cr
-   d \tab integer \tab 2 \tab \eqn{[2, \infty)}{[2, Inf)} \cr
+   d \tab integer \tab 2 \tab \eqn{[2, 5]}{[2, 5]} \cr
 }
 }
 

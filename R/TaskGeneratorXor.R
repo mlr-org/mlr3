@@ -6,6 +6,8 @@
 #' @description
 #' A [TaskGenerator] for the xor task in [mlbench::mlbench.xor()].
 #'
+#' The task has `2^(d - 1)` classes, which are labeled with letters, so `d` is limited to 5.
+#'
 #' @templateVar id xor
 #' @template task_generator
 #'
@@ -25,7 +27,7 @@ TaskGeneratorXor = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        d = p_int(2L, default = 2L)
+        d = p_int(2L, 5L, default = 2L)
       )
 
       super$initialize(
