@@ -49,6 +49,9 @@
   weights now returns the same weighted median and MAD if all weights
   are multiplied by a constant. Previously, the result depended on
   rounding errors in the cumulated weights.
+- fix: `$plot()` of task generators now checks the number of samples
+  `n`. Previously, values like `n = 0` resulted in errors like
+  “subscript out of bounds”.
 - fix:
   [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
   now keeps the factor levels, column labels, `$man`, and
