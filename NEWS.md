@@ -25,6 +25,8 @@
   Previously, the argument was ignored.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
+* fix: `tgen("xor")` now documents the default `d = 2` and rejects `d = 1`.
+  Previously, the default was documented as `d = 1`, and `d = 1` was accepted but failed in `$generate()`.
 * fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
   Previously, arguments like `target` were silently ignored and the task was returned with its old target.
