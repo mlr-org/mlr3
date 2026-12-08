@@ -9,6 +9,8 @@
 #' Note that the generator implemented in \CRANpkg{mlbench} returns
 #' fewer samples than requested.
 #'
+#' The task has `d + 1` classes, which are labeled with letters, so `d` is limited to 25.
+#'
 #' @templateVar id simplex
 #' @template task_generator
 #'
@@ -29,7 +31,7 @@ TaskGeneratorSimplex = R6Class(
     initialize = function() {
       ps = ps(
         center = p_lgl(default = TRUE),
-        d = p_int(1L, default = 3L),
+        d = p_int(1L, 25L, default = 3L),
         sd = p_dbl(0, default = 0.1),
         sides = p_int(1L, default = 1L)
       )

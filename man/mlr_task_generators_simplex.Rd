@@ -9,6 +9,8 @@ A \link{TaskGenerator} for the simplex task in \code{\link[mlbench:mlbench.simpl
 
 Note that the generator implemented in \CRANpkg{mlbench} returns
 fewer samples than requested.
+
+The task has \code{d + 1} classes, which are labeled with letters, so \code{d} is limited to 25.
 }
 \section{Dictionary}{
 
@@ -23,7 +25,7 @@ tgen("simplex")
 \tabular{lllll}{
    Id \tab Type \tab Default \tab Levels \tab Range \cr
    center \tab logical \tab TRUE \tab TRUE, FALSE \tab - \cr
-   d \tab integer \tab 3 \tab  \tab \eqn{[1, \infty)}{[1, Inf)} \cr
+   d \tab integer \tab 3 \tab  \tab \eqn{[1, 25]}{[1, 25]} \cr
    sd \tab numeric \tab 0.1 \tab  \tab \eqn{[0, \infty)}{[0, Inf)} \cr
    sides \tab integer \tab 1 \tab  \tab \eqn{[1, \infty)}{[1, Inf)} \cr
 }
