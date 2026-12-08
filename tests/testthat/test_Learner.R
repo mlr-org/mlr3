@@ -591,6 +591,15 @@ test_that("internal_valid_task is created correctly", {
   expect_null(task$internal_valid_task)
 })
 
+test_that("validate is not checked during predict", {
+  learner = lrn("classif.debug", validate = 0.3)
+  learner$train(tsk("iris"))
+  task = tsk("iris")
+  task$internal_valid_task = 1:10
+  expect_prediction(learner$predict(task))
+  expect_error(learner$train(task), "cannot be set to 'test'", class = "Mlr3ErrorConfig")
+})
+
 test_that("compatibility check on validation task", {
   learner = lrn("classif.debug", validate = "predefined")
   task = tsk("german_credit")
