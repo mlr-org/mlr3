@@ -23,6 +23,9 @@ extract_pkgs(x)
 # S3 method for class 'character'
 extract_pkgs(x)
 
+# Default S3 method
+extract_pkgs(x)
+
 # S3 method for class 'R6'
 extract_pkgs(x)
 
@@ -47,26 +50,33 @@ extract_pkgs(x)
 
   (any)  
   Additional arguments passed down to
-  [`remotes::install_cran()`](https://remotes.r-lib.org/reference/install_cran.html)
-  or
-  [`remotes::install_github()`](https://remotes.r-lib.org/reference/install_github.html).
-  Arguments `force` and `upgrade` are often important in this context.
+  [`pak::pkg_install()`](https://pak.r-lib.org/reference/pkg_install.html).
+  Arguments `lib`, `upgrade`, and `ask` are often important in this
+  context.
 
 ## Value
 
 `extract_pkgs()` returns a
 [`character()`](https://rdrr.io/r/base/character.html) of package
-strings, `install_pkgs()` returns the names of extracted packages
-invisibly.
+strings, `install_pkgs()` returns the names of the packages passed to
+[pak](https://CRAN.R-project.org/package=pak) invisibly.
 
 ## Details
 
-If a package contains a forward slash ('/'), it is assumed to be a
-package hosted on GitHub in `"<user>/<repo>"` format, and the string
-will be passed to
-[`remotes::install_github()`](https://remotes.r-lib.org/reference/install_github.html).
-Otherwise, the package name will be passed to
-[`remotes::install_cran()`](https://remotes.r-lib.org/reference/install_cran.html).
+The packages are installed with
+[`pak::pkg_install()`](https://pak.r-lib.org/reference/pkg_install.html),
+so every package reference understood by
+[pak](https://CRAN.R-project.org/package=pak) can be used. A plain
+package name is installed from CRAN. A reference with a forward slash
+('/') is a repository on GitHub in the format `"<user>/<repo>"`,
+optionally followed by a branch, tag, or commit
+(`"<user>/<repo>@<ref>"`) or a pull request
+(`"<user>/<repo>#<number>"`). If a package is given both by its name and
+as a repository, the repository is installed.
+
+[mlr3](https://CRAN.R-project.org/package=mlr3) itself is never
+installed or updated, unless it is requested with an explicit reference,
+e.g. `"mlr-org/mlr3@main"`.
 
 ## Examples
 

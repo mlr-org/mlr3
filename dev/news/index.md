@@ -45,6 +45,10 @@
   predictions were stored under the original learner, and a learner
   assigned in a later stage was silently ignored. Callbacks can still
   modify the learner in place, e.g. write to `context$learner$state`.
+- fix: `lrn("regr.featureless")` with `robust = TRUE` and observation
+  weights now returns the same weighted median and MAD if all weights
+  are multiplied by a constant. Previously, the result depended on
+  rounding errors in the cumulated weights.
 - fix:
   [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
   now keeps the factor levels, column labels, `$man`, and
@@ -186,6 +190,22 @@
   `$param_set$values`. Previously, the declared default was `TRUE`, and
   a learner with `robust` unset predicted the median. The behavior of a
   newly initialized featureless learner did not change.
+- BREAKING CHANGE:
+  [`install_pkgs()`](https://mlr3.mlr-org.com/dev/reference/install_pkgs.md)
+  now installs packages with
+  [`pak::pkg_install()`](https://pak.r-lib.org/reference/pkg_install.html)
+  instead of the remotes package. Arguments in `...` are passed to
+  [`pak::pkg_install()`](https://pak.r-lib.org/reference/pkg_install.html),
+  so `force` is no longer available. Repositories with a branch, tag,
+  commit, or pull request, e.g. `"mlr-org/mlr3learners@main"`, are now
+  recognized as the same package as `"mlr3learners"` and replace it.
+- fix:
+  [`install_pkgs()`](https://mlr3.mlr-org.com/dev/reference/install_pkgs.md)
+  and
+  [`extract_pkgs()`](https://mlr3.mlr-org.com/dev/reference/install_pkgs.md)
+  now work on an empty list, and
+  [`extract_pkgs()`](https://mlr3.mlr-org.com/dev/reference/install_pkgs.md)
+  raises an informative error for objects it cannot handle.
 - fix: `ResampleResult$filter()` now keeps the iterations sorted, so
   that combining a filtered result with
   [`c()`](https://rdrr.io/r/base/c.html) no longer errors and
