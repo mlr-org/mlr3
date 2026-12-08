@@ -63,7 +63,10 @@ row_any_na = function(x) {
 #' @export
 #' @rdname mlr_assertions
 assert_validate = function(x) {
-  if (test_numeric(x, lower = 0, upper = 1, len = 1L, any.missing = FALSE)) {
+  if (test_number(x)) {
+    if (x <= 0 || x >= 1) {
+      error_config("A validation ratio must be larger than 0 and smaller than 1, but is %s", format(x))
+    }
     return(x)
   }
   assert_choice(x, c("predefined", "test"), null.ok = TRUE)
