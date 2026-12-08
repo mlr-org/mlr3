@@ -5,6 +5,9 @@ A
 for the xor task in
 [`mlbench::mlbench.xor()`](https://rdrr.io/pkg/mlbench/man/mlbench.xor.html).
 
+The task has `2^(d - 1)` classes, which are labeled with letters, so `d`
+is limited to 5.
+
 ## Dictionary
 
 This
@@ -20,10 +23,10 @@ or with the associated sugar function
 
 ## Parameters
 
-|     |         |         |                  |
-|-----|---------|---------|------------------|
-| Id  | Type    | Default | Range            |
-| d   | integer | 2       | \\\[2, \infty)\\ |
+|     |         |         |              |
+|-----|---------|---------|--------------|
+| Id  | Type    | Default | Range        |
+| d   | integer | 2       | \\\[2, 5\]\\ |
 
 ## See also
 
@@ -147,5 +150,5 @@ str(task$data())
 #>  $ y : Factor w/ 2 levels "A","B": 2 2 2 1 1 1 1 1 2 1 ...
 #>  $ x1: num  -0.287 -0.484 0.947 0.033 0.323 ...
 #>  $ x2: num  -0.1378 -0.1281 0.0522 -0.1518 -0.1872 ...
-#>  - attr(*, ".internal.selfref")=<pointer: 0x5e2b3d998580> 
+#>  - attr(*, ".internal.selfref")=<pointer: 0x5f968c11a580> 
 ```

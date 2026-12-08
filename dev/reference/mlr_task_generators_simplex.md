@@ -11,6 +11,9 @@ Note that the generator implemented in
 number of rows of the task usually differs from `n`. An error is raised
 if this results in a task without rows.
 
+The task has `d + 1` classes, which are labeled with letters, so `d` is
+limited to 25.
+
 ## Dictionary
 
 This
@@ -30,7 +33,7 @@ or with the associated sugar function
 |--------|---------|---------|-------------|------------------|
 | Id     | Type    | Default | Levels      | Range            |
 | center | logical | TRUE    | TRUE, FALSE | \-               |
-| d      | integer | 3       |             | \\\[1, \infty)\\ |
+| d      | integer | 3       |             | \\\[1, 25\]\\    |
 | sd     | numeric | 0.1     |             | \\\[0, \infty)\\ |
 | sides  | numeric | 1       |             | \\\[0, \infty)\\ |
 
@@ -157,5 +160,5 @@ str(task$data())
 #>  $ x1: num  -0.496 -0.597 -0.695 -0.554 -0.41 ...
 #>  $ x2: num  -0.498 -0.223 -0.114 -0.207 -0.205 ...
 #>  $ x3: num  -0.115 -0.239 -0.245 -0.149 -0.299 ...
-#>  - attr(*, ".internal.selfref")=<pointer: 0x5e2b3d998580> 
+#>  - attr(*, ".internal.selfref")=<pointer: 0x5f968c11a580> 
 ```

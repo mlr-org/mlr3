@@ -114,6 +114,11 @@
   now raise an informative error for a task type that is not registered
   in `mlr_reflections$task_types`. Previously, they failed with
   “argument is of length zero”.
+- fix: `tgen("2dnormals")`, `tgen("xor")`, and `tgen("simplex")` now
+  reject parameter values that result in more than 26 classes
+  (`cl > 26`, `d > 5`, and `d > 25`, respectively). Previously, the
+  target of the generated task silently contained missing values,
+  because the classes are labeled with letters.
 - fix: [`print()`](https://rdrr.io/r/base/print.html) for the result of
   [`score_roc_measures()`](https://mlr3.mlr-org.com/dev/reference/score_roc_measures.md)
   now shows the confusion matrix with the truth in rows and the
