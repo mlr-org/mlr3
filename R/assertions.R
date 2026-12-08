@@ -70,7 +70,7 @@ assert_tasks = function(
   # nolint next
   .var.name = vname(tasks)
 ) {
-  assert_list(tasks, types = "Task")
+  assert_list(tasks, types = "Task", .var.name = .var.name)
   invisible(lapply(
     tasks,
     assert_task,
@@ -140,7 +140,7 @@ assert_learners = function(
   # nolint next
   .var.name = vname(learners)
 ) {
-  assert_list(learners, types = "Learner")
+  assert_list(learners, types = "Learner", .var.name = .var.name)
   if (unique_ids) {
     ids = map_chr(learners, "id")
     if (!test_character(ids, unique = TRUE)) {
@@ -151,7 +151,7 @@ assert_learners = function(
     learners,
     assert_learner,
     task = task,
-    task_type = NULL,
+    task_type = task_type,
     properties = properties,
     .var.name = .var.name
   ))
@@ -398,7 +398,7 @@ assert_scorable = function(measure, task, learner, prediction = NULL, .var.name 
 #' @rdname mlr_assertions
 # nolint next
 assert_measures = function(measures, task = NULL, learner = NULL, .var.name = vname(measures)) {
-  assert_list(measures, types = "Measure")
+  assert_list(measures, types = "Measure", .var.name = .var.name)
   lapply(measures, assert_measure, task = task, learner = learner, .var.name = .var.name)
   if (anyDuplicated(ids(measures))) {
     error_input("Measures need to have unique IDs")
@@ -431,7 +431,7 @@ assert_resampling = function(resampling, instantiated = NULL, .var.name = vname(
 #' @rdname mlr_assertions
 # nolint next
 assert_resamplings = function(resamplings, instantiated = NULL, .var.name = vname(resamplings)) {
-  assert_list(resamplings, types = "Resampling")
+  assert_list(resamplings, types = "Resampling", .var.name = .var.name)
   invisible(lapply(resamplings, assert_resampling, instantiated = instantiated, .var.name = .var.name))
 }
 
@@ -502,7 +502,7 @@ assert_range = function(range, .var.name = vname(range)) {
 #' @rdname mlr_assertions
 # nolint next
 assert_row_ids = function(row_ids, task = NULL, null.ok = FALSE, .var.name = vname(row_ids)) {
-  row_ids = assert_integerish(row_ids, coerce = TRUE, null.ok = null.ok)
+  row_ids = assert_integerish(row_ids, coerce = TRUE, null.ok = null.ok, .var.name = .var.name)
   if (!is.null(task)) {
     if (any(row_ids %nin% task$row_ids)) {
       error_input("The provided row ids do not exist in task '%s'", task$id)
