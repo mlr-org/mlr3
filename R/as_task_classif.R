@@ -5,6 +5,7 @@
 #' This is a S3 generic. mlr3 ships with methods for the following objects:
 #'
 #' 1. [TaskClassif]: returns the object as-is, possibly cloned.
+#'    Use [convert_task()] to change the target.
 #' 2. [`formula`], [data.frame()], [matrix()], and [DataBackend]: provides an alternative to the
 #'    constructor of [TaskClassif].
 #' 3. [TaskRegr]: Calls [convert_task()].
@@ -30,6 +31,8 @@ as_task_classif = function(x, ...) {
 #' @export
 # nolint next
 as_task_classif.TaskClassif = function(x, clone = FALSE, ...) {
+  assert_flag(clone)
+  assert_empty_ellipsis(...)
   if (clone) x$clone(deep = TRUE) else x
 }
 

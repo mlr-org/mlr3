@@ -272,6 +272,17 @@ test_that("as_task_regr.TaskClassif forwards drop_original_target and drop_level
   expect_true("Species" %nin% drop$feature_names)
 })
 
+test_that("as_task_xx returns a task of the same type as-is", {
+  task = tsk("mtcars")
+  expect_identical(as_task_regr(task), task)
+  expect_error(as_task_regr(task, target = "hp"), "Received the following")
+  expect_error(as_task_regr(task, clone = NA), "clone")
+
+  task = tsk("iris")
+  expect_identical(as_task_classif(task), task)
+  expect_error(as_task_classif(task, target = "Species"), "Received the following")
+  expect_error(as_task_classif(task, clone = NA), "clone")
+})
 test_that("data.frame converters", {
   data("mtcars", package = "datasets")
   task = as_task_regr(mtcars, "mpg")

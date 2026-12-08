@@ -90,6 +90,7 @@ Convert object to a \link{TaskRegr}.
 This is a S3 generic. mlr3 ships with methods for the following objects:
 \enumerate{
 \item \link{TaskRegr}: returns the object as-is, possibly cloned.
+Use \code{\link[=convert_task]{convert_task()}} to change the target.
 \item \code{\link{formula}}, \code{\link[=data.frame]{data.frame()}}, \code{\link[=matrix]{matrix()}}, and \link{DataBackend}: provides an alternative to the
 constructor of \link{TaskRegr}.
 \item \link{TaskClassif}: Calls \code{\link[=convert_task]{convert_task()}}.
