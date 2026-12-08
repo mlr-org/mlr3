@@ -125,6 +125,10 @@ quantile_weighted = function(x, probs, na.rm = FALSE, weights = NULL, digits = 7
     pivots = c(0, cumsum(weights))
     weight_targets = pivots[[length(pivots)]] * probs
     weight_targets[weight_targets < 0] = 0 # since we allow -100 * .Machine$double.eps probs
+    # a target that equals a pivot up to rounding errors is a tie, so we move it onto the pivot
+    nearest = pivots[findInterval(weight_targets, (pivots[-1L] + pivots[-length(pivots)]) / 2) + 1L]
+    is_tie = which(abs(weight_targets - nearest) <= sqrt(.Machine$double.eps) * pivots[[length(pivots)]])
+    weight_targets[is_tie] = nearest[is_tie]
     pivots_used = pivots[-length(pivots)]
     hi_indices = findInterval(weight_targets, pivots_used)
     lo_indices = hi_indices - (weight_targets %in% pivots_used[-1]) # use weighted average for ties
