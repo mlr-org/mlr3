@@ -55,7 +55,7 @@ TaskGeneratorMoons = R6Class(
 
   private = list(
     .generate_obj = function(n) {
-      sigma = self$param_set$values$sigma
+      sigma = self$param_set$get_values()$sigma
 
       n1 = n %/% 2L
       n2 = n - n1

@@ -5,6 +5,8 @@
   If no fallback learner is available, `default_fallback()` now raises an error instead of returning `NULL` (#1545).
 * fix: Mutating a shallow clone of a task via `$rename()`, `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or `$positive` no longer modifies the column information of the original task.
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
+* fix: `tgen("moons")` now raises an error that names the missing parameter if `sigma` is not set.
+  Previously, `$generate()` failed with "invalid arguments".
 * fix: `Resampling$instantiate()` on a task without groups now drops the groups of a task the resampling was instantiated on before.
   Previously, `$train_set()` and `$test_set()` translated the row ids with the groups of the earlier task and returned wrong row ids.
 * fix: `lrn("classif.debug")` and `lrn("regr.debug")` with `predict_missing_type = "omit"` now omit the share of predictions given by `predict_missing`.
