@@ -195,6 +195,10 @@
   scores if `predict_missing` is set. `lrn("classif.debug")` and
   `lrn("regr.debug")` no longer fail if `predict_missing_type` is set
   without `predict_missing`.
+- fix:
+  [`as_learner()`](https://mlr3.mlr-org.com/dev/reference/as_learner.md)
+  with `clone = TRUE` and `discard_state = TRUE` no longer removes the
+  state of the input learner if cloning fails or is interrupted.
 - fix: `rsmp("cv")` and `rsmp("repeated_cv")` on a stratified task now
   create folds whose sizes differ by at most one observation.
   Previously, each stratum assigned its remainder to the first folds, so
