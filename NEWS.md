@@ -25,6 +25,8 @@
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
   Previously, arguments like `target` were silently ignored and the task was returned with its old target.
   Use `convert_task()` to change the target.
+* fix: `assert_learner()`, `assert_measure()`, `assert_learnable()`, and `assert_predictable()` now raise an informative error for a task type that is not registered in `mlr_reflections$task_types`.
+  Previously, they failed with "argument is of length zero".
 * fix: `print()` for the result of `score_roc_measures()` now shows the confusion matrix with the truth in rows and the prediction in columns, as labeled.
   Previously, the counts of false positives and false negatives were shown in each other's place.
   `score_roc_measures()` now returns unnamed scores, ignores observation weights so that the measures match the returned confusion matrix, and raises an error for predictions that are not binary classification predictions.
