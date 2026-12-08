@@ -32,7 +32,7 @@ test_that("extract_pkgs works", {
 
   bmr = as_benchmark_result(rr)
   expect_set_equal(
-    extract_pkgs(rr),
+    extract_pkgs(bmr),
     c("mlr3", "stats")
   )
 
