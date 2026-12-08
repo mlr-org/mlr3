@@ -159,6 +159,26 @@ test_that("weighted quantile helper function", {
   )
 })
 
+test_that("weighted quantile helper function ignores observations with weight 0", {
+  probs = c(0, 0.25, 0.5, 1)
+  expected = quantile_weighted(c(1, 2, 4), probs, weights = c(1, 2, 1))
+  expect_equal(quantile_weighted(c(-100, 1, 2, 4), probs, weights = c(0, 1, 2, 1)), expected)
+  expect_equal(quantile_weighted(c(1, 2, 3, 4), probs, weights = c(1, 2, 0, 1)), expected)
+  expect_equal(quantile_weighted(c(1, 2, 4, 100), probs, weights = c(1, 2, 1, 0)), expected)
+  expect_equal(quantile_weighted(c(1, 2, 100), probs, weights = c(1, 1, 0)), quantile(c(1, 2), probs))
+
+  expected = quantile_weighted(c(1, 2, 4), probs, weights = c(1, 2, 1), continuous = FALSE)
+  expect_equal(quantile_weighted(c(-100, 1, 2, 4, 100), probs, weights = c(0, 1, 2, 1, 0), continuous = FALSE), expected)
+
+  expect_equal(quantile_weighted(c(1, 2, 3), probs, weights = c(0, 0, 0)), quantile(c(1, 2, 3), probs))
+
+  task = as_task_regr(data.table(y = c(1, 2, 1e6), x = 1:3, w = c(1, 1, 0)), target = "y")
+  task$set_col_roles("w", "weights_learner")
+  learner = lrn("regr.featureless", predict_type = "quantiles", quantiles = c(0.5, 1), quantile_response = 0.5)
+  learner$train(task)
+  expect_equal(unname(learner$model$quantiles), c(1.5, 2))
+})
+
 test_that("regr.featureless matches mean, sd, median, and mad", {
   task = tsk("mtcars")
   y = task$truth()

@@ -7,6 +7,8 @@
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
 * fix: `Resampling$instantiate()` on a task without groups now drops the groups of a task the resampling was instantiated on before.
   Previously, `$train_set()` and `$test_set()` translated the row ids with the groups of the earlier task and returned wrong row ids.
+* fix: `lrn("regr.featureless")` and `lrn("regr.debug")` now ignore observations with weight 0 when they compute weighted quantiles.
+  Previously, such an observation still shifted the quantiles, and the largest observation was always the 100% quantile, whatever its weight.
 * fix: `lrn("classif.debug")` and `lrn("regr.debug")` with `predict_missing_type = "omit"` now omit the share of predictions given by `predict_missing`.
   Previously, this share was returned and the rest was omitted.
 * fix: `BenchmarkResult$combine()` and `c()` no longer fail if the benchmark result to add is empty.

@@ -81,6 +81,12 @@ quantile_weighted = function(x, probs, na.rm = FALSE, weights = NULL, digits = 7
   weights = weights[!is.na(x)]
   x = x[!is.na(x)] # if na.rm is FALSE and there are NAs, the assert stops us from getting here
 
+  # observations with weight 0 must not influence the quantiles
+  if (!is.null(weights) && any(weights > 0) && any(weights == 0)) {
+    x = x[weights > 0]
+    weights = weights[weights > 0]
+  }
+
   # we default to the unweighted quantile if there are no weights,
   # no (non-NA) probs, or no (non-NA) x, or all weights are the same
   if (
