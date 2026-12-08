@@ -102,6 +102,9 @@
   ([\#1518](https://github.com/mlr-org/mlr3/issues/1518)). Subclasses of
   `Learner` can now add fields to the hash via the private field
   `$.extra_hash`.
+- fix: `Prediction$score()` and `Measure$score()` no longer warn that a
+  measure is “missing predict type ‘NA’” if the measure does not use a
+  predict type.
 - fix:
   [`default_fallback()`](https://mlr3.mlr-org.com/dev/reference/default_fallback.md)
   no longer raises an error for learners with predict type `"quantiles"`
