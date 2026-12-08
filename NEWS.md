@@ -15,6 +15,8 @@
   Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
 * fix: `lrn("regr.featureless")` with `robust = TRUE` and observation weights now returns the same weighted median and MAD if all weights are multiplied by a constant.
   Previously, the result depended on rounding errors in the cumulated weights.
+* fix: `$plot()` of task generators now checks the number of samples `n`.
+  Previously, values like `n = 0` resulted in errors like "subscript out of bounds".
 * fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
   Previously, levels set with `$set_levels()` were reset to the levels of the backend, so that values removed from the task reappeared.
   `drop_levels = TRUE` now only drops unused levels of the target, as documented, and no longer the unused levels of features.
