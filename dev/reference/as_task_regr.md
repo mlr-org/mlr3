@@ -5,7 +5,9 @@ Convert object to a
 a S3 generic. mlr3 ships with methods for the following objects:
 
 1.  [TaskRegr](https://mlr3.mlr-org.com/dev/reference/TaskRegr.md):
-    returns the object as-is, possibly cloned.
+    returns the object as-is, possibly cloned. Use
+    [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
+    to change the target.
 
 2.  [`formula`](https://rdrr.io/r/stats/formula.html),
     [`data.frame()`](https://rdrr.io/r/base/data.frame.html),

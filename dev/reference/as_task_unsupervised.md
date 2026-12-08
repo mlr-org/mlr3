@@ -74,7 +74,7 @@ as_tasks_unsupervised(x, ...)
 
   (`logical(1)`)  
   If `TRUE` (default), unused levels of the new target variable are
-  dropped.
+  dropped. The levels of all other columns are taken from `intask`.
 
 - id:
 

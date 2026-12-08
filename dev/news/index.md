@@ -68,6 +68,16 @@
 - fix: `lrn("regr.debug")` with `predict_missing` and predict type
   `"se"` now returns missing values for the same observations in the
   response and the standard error.
+- fix:
+  [`as_task_classif()`](https://mlr3.mlr-org.com/dev/reference/as_task_classif.md)
+  and
+  [`as_task_regr()`](https://mlr3.mlr-org.com/dev/reference/as_task_regr.md)
+  now raise an error for unknown arguments if called with a task that
+  already has the requested type. Previously, arguments like `target`
+  were silently ignored and the task was returned with its old target.
+  Use
+  [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
+  to change the target.
 - fix: [`print()`](https://rdrr.io/r/base/print.html) for the result of
   [`score_roc_measures()`](https://mlr3.mlr-org.com/dev/reference/score_roc_measures.md)
   now shows the confusion matrix with the truth in rows and the
