@@ -131,6 +131,16 @@
   `PredictionClassif` and `PredictionRegr` now reject extra data whose
   names collide with reserved prediction columns
   ([\#1517](https://github.com/mlr-org/mlr3/issues/1517)).
+- fix:
+  [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md),
+  [`as_task_classif()`](https://mlr3.mlr-org.com/dev/reference/as_task_classif.md),
+  and
+  [`as_task_regr()`](https://mlr3.mlr-org.com/dev/reference/as_task_regr.md)
+  no longer fail if the task has a positive class and the new target is
+  a different column. The positive class is now only kept if it is a
+  class of the new binary target.
+- fix: `lrn("regr.featureless")` now declares `FALSE` as the default of
+  `robust`, as documented.
 - fix: `lrn("regr.featureless")` now declares `FALSE` as the default of
   `robust`, as documented, and no longer initializes it in
   `$param_set$values`. Previously, the declared default was `TRUE`, and
