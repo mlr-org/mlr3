@@ -32,3 +32,19 @@ test_that("as.data.table(..., objects = TRUE)", {
   expect_data_table(tab)
   expect_list(tab$object, "TaskGenerator", any.missing = FALSE)
 })
+
+test_that("plot() checks the number of samples", {
+  skip_if_not_installed("mlbench")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
+  for (gen in tgens(mlr_task_generators$keys())) {
+    if (!exists("plot", envir = gen, inherits = FALSE)) {
+      next
+    }
+    expect_no_error(gen$plot(n = 20))
+    expect_error(gen$plot(n = 0), "'n'", info = gen$id)
+    expect_error(gen$plot(n = -1), "'n'", info = gen$id)
+    expect_error(gen$plot(n = "a"), "'n'", info = gen$id)
+  }
+})
