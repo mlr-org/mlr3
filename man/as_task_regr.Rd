@@ -7,6 +7,7 @@
 \alias{as_task_regr.matrix}
 \alias{as_task_regr.DataBackend}
 \alias{as_task_regr.TaskClassif}
+\alias{as_task_regr.TaskUnsupervised}
 \alias{as_task_regr.formula}
 \title{Convert to a Regression Task}
 \usage{
@@ -39,6 +40,8 @@ as_task_regr(x, ...)
 )
 
 \method{as_task_regr}{TaskClassif}(x, target, drop_original_target = FALSE, drop_levels = TRUE, ...)
+
+\method{as_task_regr}{TaskUnsupervised}(x, target, drop_levels = TRUE, ...)
 
 \method{as_task_regr}{formula}(
   x,
@@ -73,7 +76,8 @@ If \code{FALSE} (default), the original target is added as a feature.
 Otherwise the original target is dropped.}
 
 \item{drop_levels}{(\code{logical(1)})\cr
-If \code{TRUE} (default), unused levels of the new target variable are dropped.}
+If \code{TRUE} (default), unused levels of the new target variable are dropped.
+The levels of all other columns are taken from \code{intask}.}
 
 \item{data}{(\code{data.frame()})\cr
 Data frame containing all columns referenced in formula \code{x}.}
@@ -90,6 +94,11 @@ This is a S3 generic. mlr3 ships with methods for the following objects:
 constructor of \link{TaskRegr}.
 \item \link{TaskClassif}: Calls \code{\link[=convert_task]{convert_task()}}.
 }
+
+The methods for \code{\link{formula}}, \code{\link[=data.frame]{data.frame()}}, and \code{\link[=matrix]{matrix()}} raise an error if the target column contains missing values.
+The method for \link{DataBackend} does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in \CRANpkg{mlr3torch},
+and constructing a task should not trigger this.
 }
 \examples{
 as_task_regr(datasets::mtcars, target = "mpg")

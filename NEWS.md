@@ -1,6 +1,8 @@
 # mlr3 (development version)
 
 * BREAKING CHANGE: `as_task_classif()` and `as_task_regr()` now raise an error if the target column contains missing values instead of showing a message (#1442).
+* feat: `default_fallback()` now supports learners that inherit directly from `Learner`, e.g., `mlr3pipelines::GraphLearner`, by dispatching on their `task_type`.
+  If no fallback learner is available, `default_fallback()` now raises an error instead of returning `NULL` (#1545).
 * fix: Mutating a shallow clone of a task via `$rename()`, `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or `$positive` no longer modifies the column information of the original task.
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
 * fix: `Resampling$instantiate()` on a task without groups now drops the groups of a task the resampling was instantiated on before.
@@ -11,7 +13,12 @@
 * BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
   Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
   Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
+* fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
+  Previously, levels set with `$set_levels()` were reset to the levels of the backend, so that values removed from the task reappeared.
+  `drop_levels = TRUE` now only drops unused levels of the target, as documented, and no longer the unused levels of features.
 * fix: `benchmark()` with callbacks that write to `$data_extra` now stores the extra data with the experiment that produced it, instead of assigning it to another task, learner, or resampling.
+* fix: `TaskClassif$droplevels()` now leaves the task unchanged if it fails because fewer than two levels of the target would remain.
+  Previously, the task kept a single class level and could no longer be printed or trained on.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
 * fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
@@ -20,16 +27,25 @@
   `score_roc_measures()` now returns unnamed scores, ignores observation weights so that the measures match the returned confusion matrix, and raises an error for predictions that are not binary classification predictions.
 * fix: `LearnerRegr`'s `$hash` and `$phash` now include `$quantiles` and `$quantile_response`, so learners predicting different quantiles are no longer treated as identical, e.g., when combining resample results (#1518).
   Subclasses of `Learner` can now add fields to the hash via the private field `$.extra_hash`.
+* fix: `default_fallback()` no longer raises an error for learners with predict type `"quantiles"` whose `$quantiles` are not set (#1646).
+  The fallback learner now uses the `$quantiles` and `$quantile_response` of the learner when it is trained and when it predicts, so quantiles set or changed after `$encapsulate()` are respected.
 * fix: `lrn("classif.debug")` now continues from the stored model when hotstarting and only updates `iter`.
   Previously, the model was rebuilt without the fields written by `check_pid`, `count_marshaling`, and `save_tasks`, and the response was drawn again without the weights.
+* fix: `as_task_unsupervised()` now converts supervised tasks to a `TaskUnsupervised` instead of returning them unchanged.
+  `convert_task()` now supports `new_type = "unsupervised"` and no longer warns when converting an unsupervised task.
+  `as_task_classif()` and `as_task_regr()` gained methods for `TaskUnsupervised`.
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
+* fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
+  Previously, misspelled arguments like `positve` were silently ignored.
 * fix: `as_prediction_classif()` and `as_prediction_regr()` now store all columns that are not reserved prediction columns as extra data, so predictions with extra data survive the round trip through `as.data.table()`.
   `as_prediction_regr()` now also reconstructs quantile predictions from columns named `q<prob>` and raises an error for tables with a `distr` column.
   `PredictionClassif` and `PredictionRegr` now reject extra data whose names collide with reserved prediction columns (#1517).
 * fix: `convert_task()`, `as_task_classif()`, and `as_task_regr()` no longer fail if the task has a positive class and the new target is a different column.
   The positive class is now only kept if it is a class of the new binary target.
 * fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented.
+* fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented, and no longer initializes it in `$param_set$values`.
   Previously, the declared default was `TRUE`, and a learner with `robust` unset predicted the median.
+  The behavior of a newly initialized featureless learner did not change.
 * fix: `ResampleResult$filter()` now keeps the iterations sorted, so that combining a filtered result with `c()` no longer errors and `$predictions()` and `$learners` stay ordered by iteration.
   Tasks, learners, resamplings, and extra data that are no longer referenced are now removed from the filtered result.
 * fix: `lrn("classif.rpart")` and `lrn("regr.rpart")` now raise an informative error if the task has no features.

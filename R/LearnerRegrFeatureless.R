@@ -37,7 +37,6 @@ LearnerRegrFeatureless = R6Class(
       ps = ps(
         robust = p_lgl(default = FALSE, tags = "train")
       )
-      ps$set_values(robust = FALSE)
 
       super$initialize(
         id = "regr.featureless",

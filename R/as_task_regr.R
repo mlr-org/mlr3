@@ -9,6 +9,11 @@
 #'    constructor of [TaskRegr].
 #' 3. [TaskClassif]: Calls [convert_task()].
 #'
+#' The methods for [`formula`], [data.frame()], and [matrix()] raise an error if the target column contains missing values.
+#' The method for [DataBackend] does not check the target column for missing values.
+#' Some backends load their data only on access, e.g. by downloading it in \CRANpkg{mlr3torch},
+#' and constructing a task should not trigger this.
+#'
 #' @inheritParams as_task
 #'
 #' @return [TaskRegr].
@@ -38,6 +43,7 @@ as_task_regr.TaskRegr = function(x, clone = FALSE, ...) {
 # nolint next
 as_task_regr.data.frame = function(x, target, id = deparse1(substitute(x)), label = NA_character_, ...) {
   force(id)
+  assert_empty_ellipsis(...)
 
   assert_data_frame(x, min.rows = 1L, min.cols = 1L, col.names = "unique")
   assert_choice(target, names(x))
@@ -83,6 +89,13 @@ as_task_regr.DataBackend = function(x, target, id = deparse1(substitute(x)), lab
 # nolint next
 as_task_regr.TaskClassif = function(x, target, drop_original_target = FALSE, drop_levels = TRUE, ...) {
   convert_task(intask = x, target = target, new_type = "regr", drop_original_target = drop_original_target, drop_levels = drop_levels)
+}
+
+#' @rdname as_task_regr
+#' @export
+# nolint next
+as_task_regr.TaskUnsupervised = function(x, target, drop_levels = TRUE, ...) {
+  convert_task(intask = x, target = target, new_type = "regr", drop_levels = drop_levels)
 }
 
 #' @rdname as_task_regr
