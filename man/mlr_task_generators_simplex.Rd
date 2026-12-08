@@ -7,8 +7,9 @@
 \description{
 A \link{TaskGenerator} for the simplex task in \code{\link[mlbench:mlbench.simplex]{mlbench::mlbench.simplex()}}.
 
-Note that the generator implemented in \CRANpkg{mlbench} returns
-fewer samples than requested.
+Note that the generator implemented in \CRANpkg{mlbench} draws \code{round(n / 2^d)} observations for each of the
+\code{d + 1} classes, so the number of rows of the task usually differs from \code{n}.
+An error is raised if this results in a task without rows.
 }
 \section{Dictionary}{
 

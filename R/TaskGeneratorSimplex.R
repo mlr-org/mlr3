@@ -6,8 +6,9 @@
 #' @description
 #' A [TaskGenerator] for the simplex task in [mlbench::mlbench.simplex()].
 #'
-#' Note that the generator implemented in \CRANpkg{mlbench} returns
-#' fewer samples than requested.
+#' Note that the generator implemented in \CRANpkg{mlbench} draws `round(n / 2^d)` observations for each of the
+#' `d + 1` classes, so the number of rows of the task usually differs from `n`.
+#' An error is raised if this results in a task without rows.
 #'
 #' @templateVar id simplex
 #' @template task_generator
@@ -61,12 +62,17 @@ TaskGeneratorSimplex = R6Class(
 
   private = list(
     .generate_obj = function(n) {
+      d = self$param_set$values$d %??% 3L
+      if (round(n / 2^d) == 0) {
+        error_input("TaskGenerator '%s' draws round(n / 2^d) observations per class, which is 0 for n = %i and d = %i",
+          self$id, n, d)
+      }
       invoke(mlbench::mlbench.simplex, n = n, .args = self$param_set$values, .opts = allow_partial_matching)
     },
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      TaskClassif$new(sprintf("%s_%i", self$id, nrow(obj$x)), convert_mlbench(obj), target = "y")
     }
   )
 )
