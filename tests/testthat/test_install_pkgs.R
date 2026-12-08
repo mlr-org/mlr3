@@ -41,3 +41,23 @@ test_that("extract_pkgs works", {
     c("mlr3", "rpart", "stats")
   )
 })
+
+test_that("extract_pkgs and install_pkgs work on empty input", {
+  skip_if_not_installed("remotes")
+
+  expect_identical(extract_pkgs(list()), character())
+  expect_identical(extract_pkgs(list(list())), character())
+  expect_character(install_pkgs(list()), len = 0L)
+  expect_character(install_pkgs(character()), len = 0L)
+})
+
+test_that("extract_pkgs fails for unsupported objects", {
+  expect_error(extract_pkgs(NULL), "class 'NULL'", class = "Mlr3ErrorInput")
+  expect_error(extract_pkgs(list(lrn("regr.rpart"), 1)), "class 'numeric'", class = "Mlr3ErrorInput")
+})
+
+test_that("install_pkgs does not update mlr3 from a repository with a reference", {
+  skip_if_not_installed("remotes")
+
+  expect_character(install_pkgs(c("mlr-org/mlr3@main", "mlr-org/mlr3#1", "mlr3")), len = 0L)
+})

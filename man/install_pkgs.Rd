@@ -4,6 +4,7 @@
 \alias{install_pkgs}
 \alias{extract_pkgs}
 \alias{extract_pkgs.character}
+\alias{extract_pkgs.default}
 \alias{extract_pkgs.R6}
 \alias{extract_pkgs.list}
 \alias{extract_pkgs.ResampleResult}
@@ -15,6 +16,8 @@ install_pkgs(x, ...)
 extract_pkgs(x)
 
 \method{extract_pkgs}{character}(x)
+
+\method{extract_pkgs}{default}(x)
 
 \method{extract_pkgs}{R6}(x)
 

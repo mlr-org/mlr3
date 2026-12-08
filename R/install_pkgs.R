@@ -34,7 +34,8 @@ install_pkgs = function(x, ...) {
 
   # build initial table
   tab = data.table(pkg = extract_pkgs(x))
-  set(tab, j = "name", value = map_chr(strsplit(tab$pkg, "/", fixed = TRUE), tail, 1L))
+  # the name is the repository without a reference like "@branch" or "#pull_request"
+  set(tab, j = "name", value = sub("[@#].*$", "", map_chr(strsplit(tab$pkg, "/", fixed = TRUE), tail, 1L)))
 
   # filter duplicates, keep github versions
   set(tab, j = "github", value = grepl("/", tab$pkg, fixed = TRUE))
@@ -70,6 +71,12 @@ extract_pkgs.character = function(x) {
 
 #' @rdname install_pkgs
 #' @export
+extract_pkgs.default = function(x) {
+  error_input("Cannot extract packages from an object of class '%s'", class(x)[1L])
+}
+
+#' @rdname install_pkgs
+#' @export
 # nolint next
 extract_pkgs.R6 = function(x) {
   get0("packages", envir = x, inherits = FALSE, ifnotfound = character())
@@ -79,7 +86,7 @@ extract_pkgs.R6 = function(x) {
 #' @export
 # nolint next
 extract_pkgs.list = function(x) {
-  unique(unlist(lapply(x, extract_pkgs), recursive = FALSE, use.names = FALSE))
+  unique(unlist(lapply(x, extract_pkgs), recursive = FALSE, use.names = FALSE)) %??% character()
 }
 
 #' @rdname install_pkgs

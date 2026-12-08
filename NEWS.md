@@ -49,6 +49,8 @@
 * fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented, and no longer initializes it in `$param_set$values`.
   Previously, the declared default was `TRUE`, and a learner with `robust` unset predicted the median.
   The behavior of a newly initialized featureless learner did not change.
+* fix: `install_pkgs()` and `extract_pkgs()` now work on an empty list, and `extract_pkgs()` raises an informative error for objects it cannot handle.
+  `install_pkgs()` no longer tries to install mlr3 itself if it is given as a repository with a reference, e.g. `"mlr-org/mlr3@main"`.
 * fix: `ResampleResult$filter()` now keeps the iterations sorted, so that combining a filtered result with `c()` no longer errors and `$predictions()` and `$learners` stay ordered by iteration.
   Tasks, learners, resamplings, and extra data that are no longer referenced are now removed from the filtered result.
 * fix: `lrn("classif.rpart")` and `lrn("regr.rpart")` now raise an informative error if the task has no features.
