@@ -82,6 +82,14 @@ Other Task: [`Task`](https://mlr3.mlr-org.com/dev/reference/Task.md),
   ([`character()`](https://rdrr.io/r/base/character.html))  
   Returns all class labels of the target column.
 
+- `properties`:
+
+  ([`character()`](https://rdrr.io/r/base/character.html))  
+  Set of task properties, see
+  [Task](https://mlr3.mlr-org.com/dev/reference/Task.md). The properties
+  `"twoclass"` and `"multiclass"` are calculated from the number of
+  levels of the target column.
+
 - `positive`:
 
   (`character(1)`)  

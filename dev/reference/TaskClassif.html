@@ -120,6 +120,12 @@ Predefined tasks are stored in the <a href="https://mlr3misc.mlr-org.com/referen
 Returns all class labels of the target column.</p></dd>
 
 
+    <dt><code>properties</code></dt>
+<dd><p>(<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>)<br>
+Set of task properties, see <a href="Task.html">Task</a>.
+The properties <code>"twoclass"</code> and <code>"multiclass"</code> are calculated from the number of levels of the target column.</p></dd>
+
+
     <dt><code>positive</code></dt>
 <dd><p>(<code>character(1)</code>)<br>
 Stores the positive class for binary classification tasks, and <code>NA</code> for multiclass tasks.
