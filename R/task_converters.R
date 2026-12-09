@@ -29,7 +29,8 @@ convert_task = function(intask, target = NULL, new_type = NULL, drop_original_ta
   assert_flag(drop_levels)
 
   # get task_type from mlr_reflections and call constructor
-  constructor = get(fget_key(mlr_reflections$task_types, new_type, "task", key = "type")[[1L]])
+  type_info = mlr_reflections$task_types[list(new_type), on = "type", mult = "first"]
+  constructor = get(type_info$task, envir = asNamespace(type_info$package))
   constructor_args = names(formals(constructor$public_methods$initialize))
   extra_args = intask$extra_args
   common_args = intersect(names(extra_args), constructor_args)

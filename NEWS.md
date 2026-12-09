@@ -71,6 +71,7 @@
   `PredictionClassif` and `PredictionRegr` now reject extra data whose names collide with reserved prediction columns (#1517).
 * fix: `convert_task()`, `as_task_classif()`, and `as_task_regr()` no longer fail if the task has a positive class and the new target is a different column.
   The positive class is now only kept if it is a class of the new binary target.
+* fix: `convert_task()` now finds the task class of an extension package if the package is loaded but not attached.
 * fix: `assert_validate()` now rejects the validation ratios 0 and 1, so that setting `$validate` of a learner to one of them raises an error.
   Previously, the error was raised during training and did not mention `validate`.
 * fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented.
