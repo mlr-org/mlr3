@@ -488,6 +488,11 @@
   `$materialize_view()`, `$labels`, `$col_info`, `$backend`,
   `$extra_args`, and `TaskClassif$positive` now invalidate the cached
   task hash, and `$extra_args` is now part of the task hash.
+- fix: `ResampleResult$discard()` and `BenchmarkResult$discard()` with
+  `backends = TRUE` no longer remove the backend from tasks that are
+  shared with another result, e.g., after `$clone(deep = TRUE)`,
+  [`as_benchmark_result()`](https://mlr3.mlr-org.com/dev/reference/as_benchmark_result.md),
+  or [`c()`](https://rdrr.io/r/base/c.html).
 - fix: `HotstartStack` with a `hotstart_threshold` no longer fails when
   adding learners without a hotstart parameter of that name or learners
   whose hotstart parameter is not set. The former are always added, the
