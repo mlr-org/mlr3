@@ -213,6 +213,10 @@
   a different column. The positive class is now only kept if it is a
   class of the new binary target.
 - fix:
+  [`convert_task()`](https://mlr3.mlr-org.com/dev/reference/convert_task.md)
+  now finds the task class of an extension package if the package is
+  loaded but not attached.
+- fix:
   [`assert_validate()`](https://mlr3.mlr-org.com/dev/reference/mlr_assertions.md)
   now rejects the validation ratios 0 and 1, so that setting `$validate`
   of a learner to one of them raises an error. Previously, the error was

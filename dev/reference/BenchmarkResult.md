@@ -833,11 +833,11 @@ bmr$learners
 head(as.data.table(bmr, measures = c("classif.acc", "classif.auc")), 5)
 #>                                   uhash                task
 #>                                  <char>              <list>
-#> 1: 920c10e1-9651-47d7-a67e-38a93d7c6805 <TaskClassif:sonar>
-#> 2: 920c10e1-9651-47d7-a67e-38a93d7c6805 <TaskClassif:sonar>
-#> 3: 920c10e1-9651-47d7-a67e-38a93d7c6805 <TaskClassif:sonar>
-#> 4: 2e860460-726a-4df6-84ad-395d1f095ecb <TaskClassif:sonar>
-#> 5: 2e860460-726a-4df6-84ad-395d1f095ecb <TaskClassif:sonar>
+#> 1: af90d075-9f76-43ce-a842-a9b20dad2bee <TaskClassif:sonar>
+#> 2: af90d075-9f76-43ce-a842-a9b20dad2bee <TaskClassif:sonar>
+#> 3: af90d075-9f76-43ce-a842-a9b20dad2bee <TaskClassif:sonar>
+#> 4: e8e84904-0726-4dee-85ae-cc5ded0929de <TaskClassif:sonar>
+#> 5: e8e84904-0726-4dee-85ae-cc5ded0929de <TaskClassif:sonar>
 #>                                            learner     resampling iteration
 #>                                             <list>         <list>     <int>
 #> 1: <LearnerClassifFeatureless:classif.featureless> <ResamplingCV>         1
