@@ -411,6 +411,11 @@
 - fix: `PredictionRegr` now checks that `truth` is numeric and has one
   element per observation. A missing `truth` is now replaced by one
   missing value per observation instead of a single missing value.
+- fix:
+  [`as_result_data()`](https://mlr3.mlr-org.com/dev/reference/as_result_data.md)
+  and
+  [`as_resample_result()`](https://mlr3.mlr-org.com/dev/reference/as_resample_result.md)
+  no longer remove the state of the first learner passed to them.
 - fix: `msr("internal_valid_score")` and `msr("best_valid_score")` now
   return `NA`, as documented, if the learner reports no validation
   scores or reports them as a named vector that does not contain the
