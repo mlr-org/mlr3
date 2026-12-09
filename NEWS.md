@@ -165,6 +165,7 @@
 * fix: `HotstartStack$start_cost()` no longer leaves a `cost` column in `$stack` if it fails, which made the next `$add()` fail with an error about inconsistent columns.
 * fix: `Task$rbind()` now invalidates `$row_hash` and `$col_hashes`, so `resample()` and `benchmark()` detect resamplings instantiated before the rows were added.
   `$materialize_view()`, `$labels`, `$col_info`, `$backend`, `$extra_args`, and `TaskClassif$positive` now invalidate the cached task hash, and `$extra_args` is now part of the task hash.
+* fix: `ResampleResult$discard()` and `BenchmarkResult$discard()` with `backends = TRUE` no longer remove the backend from tasks that are shared with another result, e.g., after `$clone(deep = TRUE)`, `as_benchmark_result()`, or `c()`.
 * fix: `HotstartStack` with a `hotstart_threshold` no longer fails when adding learners without a hotstart parameter of that name or learners whose hotstart parameter is not set.
   The former are always added, the latter are not added.
   Missing values in `hotstart_threshold` now raise an error on construction.

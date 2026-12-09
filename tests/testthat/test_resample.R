@@ -132,6 +132,25 @@ test_that("inputs are cloned", {
   expect_different_address(resampling, get_private(rr)$.data$data$resamplings$resampling[[1]])
 })
 
+test_that("discarding backends does not modify shared tasks", {
+  task = tsk("iris")
+  task$internal_valid_task = 1:10
+  rr = resample(task, lrn("classif.rpart"), rsmp("holdout"))
+
+  rr2 = rr$clone(deep = TRUE)
+  rr2$discard(backends = TRUE)
+  expect_null(get_private(rr2$task)$.backend)
+  expect_null(get_private(rr2$task$internal_valid_task)$.backend)
+  expect_equal(rr2$task$hash, rr$task$hash)
+  expect_backend(rr$task$backend)
+  expect_backend(rr$task$internal_valid_task$backend)
+
+  bmr = as_benchmark_result(rr)
+  bmr$discard(backends = TRUE)
+  expect_null(get_private(bmr$tasks$task[[1L]])$.backend)
+  expect_backend(rr$task$backend)
+})
+
 test_that("memory footprint", {
   expect_shape(get_private(rr)$.data$data$learners, nrow = 1L)
   expect_shape(get_private(rr)$.data$data$tasks, nrow = 1L)
