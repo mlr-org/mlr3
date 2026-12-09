@@ -149,6 +149,10 @@
   hotstarting and only updates `iter`. Previously, the model was rebuilt
   without the fields written by `check_pid`, `count_marshaling`, and
   `save_tasks`, and the response was drawn again without the weights.
+- fix: `Learner$predict()` and `Learner$predict_newdata()` no longer
+  raise an error about the `validate` field of the learner if the task
+  to predict on has an internal validation task. The setting only
+  concerns training.
 - fix:
   [`as_task_unsupervised()`](https://mlr3.mlr-org.com/dev/reference/as_task_unsupervised.md)
   now converts supervised tasks to a `TaskUnsupervised` instead of
