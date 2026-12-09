@@ -377,6 +377,13 @@
   result and no `view` is given, or if `view` is not a `uhash` of the
   `ResultData`. Previously, the results of all resample results were
   silently pooled.
+- fix: `Resampling$instantiate()` on a task with duplicated row ids now
+  keeps all copies of an observation together in the training set or in
+  the test set. Previously, the copies were sampled independently, so
+  the same observation could be used for training and testing in one
+  iteration. The sampling is now performed on the unique row ids, which
+  changes set sizes and iteration counts (e.g. for `rsmp("loo")`) on
+  such tasks.
 - fix: `PredictionClassif$set_threshold()` with a vector of thresholds
   now keeps the response of observations with missing probabilities
   missing, instead of assigning a random class label.

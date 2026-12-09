@@ -122,6 +122,15 @@ Keep this in mind when aggregating the performance with a macro average,
 as each iteration gets the same weight regardless of the size of its test set.</p>
     </div>
     <div class="section level2">
+    <h2 id="duplicated-row-ids">Duplicated row ids<a class="anchor" aria-label="anchor" href="#duplicated-row-ids"></a></h2>
+
+
+<p>A <a href="Task.html">Task</a> may contain the same observation more than once (duplicates in <code>task$row_ids</code>).
+All copies of an observation are kept together, like the observations of a group.
+The sampling is performed on the unique row ids,
+and all copies either go into the training set or into the test set.</p>
+    </div>
+    <div class="section level2">
     <h2 id="inheriting">Inheriting<a class="anchor" aria-label="anchor" href="#inheriting"></a></h2>
 
 
