@@ -67,6 +67,14 @@ Keep this in mind when aggregating the performance with a macro average,
 as each iteration gets the same weight regardless of the size of its test set.
 }
 
+\section{Duplicated row ids}{
+
+A \link{Task} may contain the same observation more than once (duplicates in \code{task$row_ids}).
+All copies of an observation are kept together, like the observations of a group.
+The sampling is performed on the unique row ids,
+and all copies either go into the training set or into the test set.
+}
+
 \section{Inheriting}{
 
 It is possible to overwrite both \code{private$.get_instance()} to have full control,
