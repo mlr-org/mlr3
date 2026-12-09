@@ -440,11 +440,32 @@ test_that("properties are also checked on validation task", {
   expect_error(learner$train(task), "missing values")
 })
 
+test_that("assert_validate checks the bounds of the ratio", {
+  expect_equal(assert_validate(0.3), 0.3)
+  expect_equal(assert_validate("test"), "test")
+  expect_equal(assert_validate("predefined"), "predefined")
+  expect_null(assert_validate(NULL))
+  expect_error(assert_validate(0), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(1), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(1.5), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+  expect_error(assert_validate(NA_real_))
+  expect_error(assert_validate(c(0.2, 0.3)))
+  expect_error(assert_validate("train"))
+  expect_error(lrn("classif.debug", validate = 1), "larger than 0 and smaller than 1", class = "Mlr3ErrorConfig")
+})
+
 test_that("validate changes phash and hash", {
   l1 = lrn("classif.debug")
   l2 = lrn("classif.debug")
   l2$validate = 0.2
   expect_false(l1$hash == l2$hash)
+})
+
+test_that("predict_sets change phash and hash", {
+  l1 = lrn("classif.rpart")
+  l2 = lrn("classif.rpart", predict_sets = c("train", "test"))
+  expect_false(l1$hash == l2$hash)
+  expect_false(l1$phash == l2$phash)
 })
 
 test_that("timeout, deadline, and encapsulation change phash and hash", {
@@ -582,6 +603,16 @@ test_that("internal_valid_task is created correctly", {
   task = tsk("iris")
   learner4$train(task)
   expect_null(task$internal_valid_task)
+})
+
+test_that("validate is not checked during predict", {
+  learner = lrn("classif.debug", validate = 0.3)
+  learner$train(tsk("iris"))
+  task = tsk("iris")
+  task$internal_valid_task = 1:10
+  expect_prediction(learner$predict(task))
+  expect_prediction(learner$predict_newdata(iris[1:5, ], task = task))
+  expect_error(learner$train(task), "cannot be set to 'test'", class = "Mlr3ErrorConfig")
 })
 
 test_that("compatibility check on validation task", {
@@ -877,6 +908,26 @@ test_that("selected_features works", {
 
   learner$selected_features_impute = "all"
   expect_equal(learner$selected_features(), task$feature_names)
+})
+
+test_that("predict_newdata with offset column in the training task", {
+  dt = as.data.table(iris)
+  dt$off = seq_len(nrow(dt)) / nrow(dt)
+  task = as_task_classif(dt, target = "Species")
+  task$set_col_roles("off", "offset")
+
+  # learners without the offset property ignore the offset during training and prediction
+  learner = lrn("classif.featureless")
+  expect_warning(learner$train(task), "has offset")
+  expect_prediction(learner$predict_newdata(iris[1:3, ]))
+  expect_prediction(suppressWarnings(learner$predict_newdata(dt[1:3])))
+
+  # learners with the offset property need the offset column
+  learner = lrn("classif.debug")
+  learner$properties = c(learner$properties, "offset")
+  learner$train(task)
+  expect_error(learner$predict_newdata(iris[1:3, ]), "offset column\\(s\\) 'off'")
+  expect_prediction(learner$predict_newdata(dt[1:3]))
 })
 
 test_that("predict_newdata auto conversion (#685)", {
@@ -1293,6 +1344,44 @@ test_that("oob_error is available without storing models via $.extract_oob_error
   expect_equal(rr$aggregate(msr("oob_error")), c(oob_error = 0.123))
 })
 
+test_that("oob_error is NA if the training failed", {
+  LearnerDummyOOB = R6Class(
+    "LearnerDummyOOB",
+    inherit = LearnerClassifDebug,
+    public = list(
+      initialize = function() {
+        super$initialize()
+        self$properties = c(self$properties, "oob_error")
+      },
+      oob_error = function() {
+        if (is.null(self$model)) {
+          stop("No model stored")
+        }
+        0.123
+      }
+    ),
+    private = list(
+      .extract_oob_error = function() {
+        0.123
+      }
+    )
+  )
+
+  task = tsk("iris")
+  learner = LearnerDummyOOB$new()
+  expect_equal(msr("oob_error")$score(NULL, learner = learner), NA_real_)
+
+  learner$param_set$set_values(error_train = 1)
+  learner$encapsulate("evaluate", fallback = lrn("classif.featureless"))
+  rr = suppressWarnings(resample(task, learner, rsmp("holdout")))
+  expect_equal(rr$score(msr("oob_error"))$oob_error, NA_real_)
+
+  learner$param_set$set_values(error_train = 0)
+  learner$train(task)
+  learner$state$oob_error = NULL
+  expect_equal(msr("oob_error")$score(NULL, learner = learner), 0.123)
+})
+
 test_that("config error is not caught by encapsulation by default", {
   l = lrn("classif.debug", config_error = TRUE)
   l$encapsulate("evaluate", lrn("classif.featureless"))
@@ -1554,6 +1643,17 @@ test_that("deadline works as intended: mirai", {
   expect_true((l$timings["predict"] < allowed))
 })
 
+test_that("fallback state is deep cloned", {
+  learner = lrn("classif.rpart")
+  learner$encapsulate("evaluate", lrn("classif.featureless"))
+  learner$train(tsk("iris"))
+  clone = learner$clone(deep = TRUE)
+
+  expect_different_address(learner$state$fallback_state$train_task, clone$state$fallback_state$train_task)
+  expect_different_address(learner$state$fallback_state$log, clone$state$fallback_state$log)
+  expect_equal(learner$state$fallback_state$model, clone$state$fallback_state$model)
+})
+  
 test_that("predicting with a fallback does not change the learner hash", {
   task = tsk("iris")
   learner = lrn("classif.debug", predict_type = "prob", predict_missing = 0.5)

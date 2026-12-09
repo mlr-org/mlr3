@@ -211,9 +211,9 @@ Measure = R6Class(
     #' prediction = learner$predict(task)
     #' msr("classif.ce")$score(prediction)
     score = function(prediction, task = NULL, learner = NULL, train_set = NULL) {
-      assert_scorable(self, task = task, learner = learner, prediction = prediction)
       properties = self$properties
-      assert_prediction(prediction, null.ok = "requires_no_prediction" %nin% properties)
+      assert_prediction(prediction, null.ok = "requires_no_prediction" %chin% properties)
+      assert_scorable(self, task = task, learner = learner, prediction = prediction)
 
       # check should be added to assert_measure()
       # except when the checks are superfluous for rr$score() and bmr$score()
@@ -250,10 +250,20 @@ Measure = R6Class(
     #' rr = resample(task, learner, rsmp("holdout"))
     #' msr("classif.ce")$aggregate(rr)
     aggregate = function(rr) {
+      if (self$average == "custom" && is.null(self$aggregator)) {
+        error_config("Measure '%s' with average 'custom' requires an aggregator", self$id)
+      }
+
       switch(
         self$average,
         "macro_weighted" = {
           aggregator = self$aggregator %??% weighted.mean
+          if (length(setdiff(names(formals(args(aggregator))), "...")) < 2L) {
+            error_config(
+              "The aggregator of measure '%s' must accept the scores and the weights as first and second argument",
+              self$id
+            )
+          }
           tab = score_measures(
             rr,
             list(self),
@@ -261,9 +271,15 @@ Measure = R6Class(
             view = get_private(rr)$.view,
             iters = get_private(rr$resampling)$.primary_iters
           )
-          # score_measures constructs both .weights and .samples, since it can work with multiple measures and hence
-          # does not depend on an individual measure's `use_weights` setting.
-          set_names(aggregator(tab[[self$id]], if (self$use_weights == "use") tab$.weights else tab$.samples), self$id)
+          # weights and number of samples are taken from the predict sets of the measure
+          use_weights = self$use_weights == "use"
+          predict_sets = self$predict_sets
+          weights = map_dbl(tab$prediction, function(pdatas) {
+            sum(map_dbl(pdatas[intersect(predict_sets, names(pdatas))], function(pdata) {
+              if (use_weights && !is.null(pdata$weights)) sum(pdata$weights) else length(pdata$row_ids)
+            }))
+          })
+          set_names(aggregator(tab[[self$id]], weights), self$id)
         },
         "macro" = {
           aggregator = self$aggregator %??% mean
@@ -306,7 +322,7 @@ Measure = R6Class(
           ) {
             error_input("Resample result has non-NULL primary_iters, but measure '%s' cannot handle them", self$id)
           }
-          private$.aggregator(rr)
+          self$aggregator(rr)
         }
       )
     },
@@ -315,6 +331,7 @@ Measure = R6Class(
     #' Calculates the observation-wise loss.
     #' Returns a `numeric()` with one element for each row in the [Prediction].
     #' If there is no observation-wise loss function for the measure, `NA_real_` values are returned.
+    #' The same holds if the [Prediction] does not contain the predict type required by the measure.
     #'
     #' @param prediction ([Prediction]).
     #' @param task ([Task]).
@@ -328,11 +345,19 @@ Measure = R6Class(
     #' prediction = learner$predict(task)
     #' msr("classif.ce")$obs_loss(prediction)
     obs_loss = function(prediction, task = NULL, learner = NULL) {
+      assert_prediction(prediction)
       if (!is_scalar_na(self$task_type) && self$task_type != prediction$task_type) {
         error_input("Measure '%s' incompatible with task type '%s'", self$id, prediction$task_type)
       }
 
       if ("obs_loss" %nin% self$properties) {
+        return(rep(NA_real_, length(prediction$row_ids)))
+      }
+
+      if (!is_scalar_na(self$predict_type) && self$predict_type %nin% prediction$predict_types) {
+        if (self$check_prerequisites != "ignore") {
+          warning_config("Measure '%s' is missing predict type '%s' of prediction", self$id, self$predict_type)
+        }
         return(rep(NA_real_, length(prediction$row_ids)))
       }
 
@@ -691,13 +716,6 @@ score_measures = function(obj, measures, reassemble = TRUE, view = NULL, iters =
     reassemble_learners = reassemble_learners,
     convert_predictions = FALSE
   )
-
-  set(tab, j = ".samples", value = map_dbl(tab$prediction, function(x) length(x$test$row_ids)))
-  if (length(tab$prediction) && "weights" %chin% names(tab$prediction[[1L]]$test)) {
-    set(tab, j = ".weights", value = map_dbl(tab$prediction, function(x) sum(x$test$weights)))
-  } else {
-    set(tab, j = ".weights", value = tab$.samples)
-  }
 
   if (!is.null(iters)) {
     tab = tab[list(iters), on = "iteration"]

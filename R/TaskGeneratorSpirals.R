@@ -25,7 +25,7 @@ TaskGeneratorSpirals = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        cycles = p_int(1L, default = 1L),
+        cycles = p_dbl(0, default = 1),
         sd = p_dbl(0, default = 0)
       )
 
@@ -48,6 +48,8 @@ TaskGeneratorSpirals = R6Class(
     #' @param ... (any)\cr
     #'   Additional arguments passed to [plot()].
     plot = function(n = 200L, pch = 19L, ...) {
+      n = assert_count(n, positive = TRUE, coerce = TRUE)
+      require_namespaces(self$packages)
       plot(private$.generate_obj(n), pch = pch, ...)
     }
   ),
@@ -59,7 +61,7 @@ TaskGeneratorSpirals = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, 2L), target = "y")
     }
   )
 )

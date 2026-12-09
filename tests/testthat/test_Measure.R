@@ -67,6 +67,9 @@ test_that("can set beta for fbeta during construction", {
   expect_equal(m2$param_set$values$beta, 10)
 
   expect_gt(abs(m1$score(p) - m2$score(p)), 0.0001)
+
+  m3 = msr("classif.fbeta", beta = 0.5)
+  expect_equal(unname(m3$score(p)), mlr3measures::fbeta(p$truth, p$response, positive = "M", beta = 0.5))
 })
 
 test_that("check_prerequisites / task_properties", {
@@ -117,6 +120,15 @@ test_that("check_prerequisites / predict_type", {
   expect_identical(res$classif.auc, NaN)
 })
 
+test_that("check_prerequisites / measure without predict type", {
+  prediction = lrn("classif.rpart")$train(tsk("sonar"))$predict(tsk("sonar"))
+  measure = msr("debug_classif")
+  measure$predict_type = NA_character_
+  expect_no_warning(assert_measure(measure, prediction = prediction))
+  expect_no_warning(prediction$score(measure))
+  expect_no_warning(assert_measure(msr("time_train"), prediction = prediction))
+})
+
 test_that("check_prerequisites / predict_sets", {
   task = tsk("sonar")
   learner = lrn("classif.featureless", predict_sets = "train")
@@ -148,6 +160,31 @@ test_that("time_train is > 0", {
   rr = resample(tsk("iris"), lrn("classif.debug"), rsmp("holdout"))
   res = rr$score(msr("time_train"))
   expect_gte(res$time_train, 0)
+})
+
+test_that("elapsed time is NA if the stage did not run", {
+  task = tsk("iris")
+  learner = lrn("classif.rpart")
+  expect_equal(msr("time_train")$score(NULL, learner = learner), NA_real_)
+
+  learner$train(task)
+  expect_number(msr("time_train")$score(NULL, learner = learner), lower = 0)
+  expect_equal(msr("time_predict")$score(NULL, learner = learner), NA_real_)
+  expect_equal(msr("time_both")$score(NULL, learner = learner), NA_real_)
+
+  learner$predict(task)
+  expect_number(msr("time_predict")$score(NULL, learner = learner), lower = 0)
+  expect_number(msr("time_both")$score(NULL, learner = learner), lower = 0)
+})
+
+test_that("stages of elapsed time are checked", {
+  measure = msr("time_train")
+  expect_equal(measure$stages, "train")
+  expect_error({measure$stages = "foo"}, "subset")
+  hash = measure$hash
+  measure$stages = c("train", "predict")
+  expect_false(measure$hash == hash)
+  expect_measure(measure)
 })
 
 test_that("scoring fails when measure requires_model, but model is in marshaled state", {
@@ -306,6 +343,29 @@ test_that("measure weights", {
   expect_equal(m$aggregate(rr_measure_weights), c(classif.acc = 5 / 14))
 })
 
+test_that("macro_weighted uses the predict sets of the measure", {
+  task = tsk("sonar")
+  resampling = rsmp("custom")$instantiate(task, train_sets = list(1:100, 1:150), test_sets = list(101:208, 151:208))
+  rr = resample(task, lrn("classif.rpart", predict_sets = "train"), resampling)
+  m = msr("classif.ce", predict_sets = "train", average = "macro_weighted")
+  scores = rr$score(m)$classif.ce
+  expect_equal(unname(rr$aggregate(m)), weighted.mean(scores, c(100, 150)))
+
+  rr = resample(task, lrn("classif.rpart", predict_sets = c("train", "test")), resampling)
+  scores = rr$score(m)$classif.ce
+  expect_equal(unname(rr$aggregate(m)), weighted.mean(scores, c(100, 150)))
+})
+
+test_that("macro_weighted checks the aggregator", {
+  rr = resample(tsk("sonar"), lrn("classif.rpart"), rsmp("cv", folds = 3))
+  m = msr("classif.ce", average = "macro_weighted", aggregator = max)
+  expect_error(rr$aggregate(m), "must accept the scores")
+
+  m$aggregator = function(x, w) sum(x * w)
+  scores = rr$score(m)
+  expect_equal(unname(rr$aggregate(m)), sum(scores$classif.ce * lengths(map(rr$predictions(), "row_ids"))))
+})
+
 test_that("primary iters are respected", {
   task = tsk("sonar")
   learner = lrn("classif.rpart", predict_type = "prob")
@@ -337,6 +397,15 @@ test_that("no predict_sets required (#1094)", {
   rr = resample(tsk("iris"), lrn("classif.debug", validate = 0.3, predict_sets = NULL), rsmp("holdout"))
   expect_double(rr$aggregate(m))
   expect_warning(rr$aggregate(msr("classif.ce")), "needs predict sets")
+})
+
+test_that("score() only accepts a missing prediction if no prediction is required", {
+  task = tsk("sonar")
+  learner = lrn("classif.rpart")$train(task)
+
+  expect_error(msr("classif.ce")$score(NULL), "Prediction")
+  expect_error(msr("classif.ce")$score("a"), "Prediction")
+  expect_equal(msr("selected_features")$score(NULL, task = task, learner = learner), 6)
 })
 
 test_that("checks on predict_sets", {
@@ -393,4 +462,20 @@ test_that("obs_loss works", {
   pred = learner$predict(task)
   obs_loss = measure$obs_loss(pred)
   expect_numeric(obs_loss, len = task$nrow, any.missing = FALSE)
+})
+
+test_that("obs_loss checks the prediction and the predict type", {
+  task = tsk("iris")
+  pred = lrn("classif.rpart")$train(task)$predict(task)
+
+  measure = msr("classif.logloss")
+  expect_warning(loss <- measure$obs_loss(pred), "is missing predict type")
+  expect_identical(loss, rep(NA_real_, task$nrow))
+  expect_warning(tab <- pred$obs_loss(measure), "is missing predict type")
+  expect_identical(tab$classif.logloss, rep(NA_real_, task$nrow))
+  measure$check_prerequisites = "ignore"
+  expect_identical(measure$obs_loss(pred), rep(NA_real_, task$nrow))
+
+  expect_error(msr("classif.ce")$obs_loss(NULL), "Prediction")
+  expect_numeric(msr("classif.ce")$obs_loss(pred), len = task$nrow, any.missing = FALSE)
 })

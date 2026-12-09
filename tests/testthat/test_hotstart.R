@@ -147,6 +147,23 @@ test_that("learners are hotstarted when resample is used", {
   })
 })
 
+test_that("learners are hotstarted on a task with an internal validation task", {
+  task = tsk("sonar")
+  task$internal_valid_task = 1:50
+  resampling = rsmp("holdout")$instantiate(task)
+
+  learner_1 = lrn("classif.debug", iter = 1)
+  rr_1 = resample(task, learner_1, resampling, store_models = TRUE)
+
+  learner_2 = lrn("classif.debug", iter = 2)
+  learner_2$hotstart_stack = HotstartStack$new(rr_1$learners)
+  expect_equal(learner_2$hotstart_stack$start_cost(learner_2, resampling_task_hashes(task, resampling, learner_2)), 1)
+
+  rr_2 = resample(task, learner_2, resampling, store_models = TRUE, allow_hotstart = TRUE)
+  expect_equal(rr_2$learners[[1L]]$model$id, rr_1$learners[[1L]]$model$id)
+  expect_equal(rr_2$learners[[1L]]$model$iter, 2)
+})
+
 test_that("hotstarting does not carry over derived state of the start learner", {
   task = tsk("iris")
   resampling = rsmp("holdout")$instantiate(task)
