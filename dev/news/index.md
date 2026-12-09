@@ -481,6 +481,10 @@
 - fix: `Measure$aggregate()` with `average = "custom"` now raises an
   informative error if the measure has no `aggregator`, instead of
   failing with “attempt to apply non-function”.
+- fix: `HotstartStack$add()` now stores clones of the learners.
+  Previously, a learner that was trained again or changed after it was
+  added could hotstart a learner with a model of another task or
+  configuration.
 - fix:
   [`resample()`](https://mlr3.mlr-org.com/dev/reference/resample.md) and
   [`benchmark()`](https://mlr3.mlr-org.com/dev/reference/benchmark.md)

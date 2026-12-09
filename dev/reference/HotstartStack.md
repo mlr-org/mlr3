@@ -103,7 +103,8 @@ Add learners to hot start stack.
 
   (List of
   [Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md)s).
-  Learners are added to the hotstart stack.
+  Learners are added to the hotstart stack. The stack stores clones, so
+  later changes to the learners do not affect the stack.
 
 #### Returns
 
