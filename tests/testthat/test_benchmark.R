@@ -91,6 +91,14 @@ test_that("discarding model", {
   expect_false(every(map(as.data.table(bmr2)$learner, "model"), is.null))
 })
 
+test_that("discarding backends does not modify combined benchmark results", {
+  bmr1 = benchmark(benchmark_grid(tsk("iris"), lrn("classif.featureless"), rsmp("holdout")))
+  bmr2 = c(bmr1, benchmark(benchmark_grid(tsk("sonar"), lrn("classif.featureless"), rsmp("holdout"))))
+  bmr2$discard(backends = TRUE)
+  expect_true(all(map_lgl(bmr2$tasks$task, function(t) is.null(get_private(t)$.backend))))
+  expect_backend(bmr1$tasks$task[[1L]]$backend)
+})
+
 test_that("discard and marshal on a resample result of a benchmark result", {
   design = benchmark_grid(tsk("iris"), lrns(c("classif.rpart", "classif.debug")), rsmp("cv", folds = 3))
   bmr = benchmark(design, store_models = TRUE)
