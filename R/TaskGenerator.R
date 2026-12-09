@@ -96,8 +96,10 @@ TaskGenerator = R6Class(
   )
 )
 
-convert_mlbench = function(obj) {
-  y = factor(LETTERS[as.integer(obj$classes)], levels = LETTERS[seq_len(uniqueN(obj$classes))])
+convert_mlbench = function(obj, n_classes) {
+  # mlbench drops the classes that were not drawn, so the level codes are not the class numbers
+  classes = as.integer(as.character(obj$classes))
+  y = factor(LETTERS[classes], levels = LETTERS[seq_len(n_classes)])
   X = set_col_names(obj$x, sprintf("x%i", seq_col(obj$x)))
   insert_named(as.data.table(X), list(y = y))
 }

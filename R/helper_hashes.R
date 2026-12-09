@@ -12,19 +12,20 @@ phashes = function(x) {
 #' @param task ([Task]).
 #' @param resampling ([Resampling]).
 #' @param learner ([Learner])\cr
-#' Because we only set the validation task for learners that use it, a learner can be passed here to
-#' calculate the hashes accordingly, i.e. ignore the test ids when the learner does not have the
-#' 'validation' property but otherwise include them.
+#' The worker sets the internal validation task depending on the `$validate` field of the learner.
+#' If the learner validates, the test ids are included in the hash.
+#' If it does not, the worker removes the internal validation task of the task before training,
+#' so it is not included in the hash either.
 #'
 #' @return (`character()`).
 #' @noRd
-resampling_task_hashes = function(task, resampling, learner = NULL) {
+resampling_task_hashes = function(task, resampling, learner) {
   # validation task is set on the worker
   learner_does_validation = !is.null(get0("validate", learner))
   map_chr(seq_len(resampling$iters), function(i) {
     train_set = resampling$train_set(i)
     test_set = if (learner_does_validation) resampling$test_set(i)
-    task_hash(task, train_set, test_set)
+    task_hash(task, train_set, test_set, ignore_internal_valid_task = !learner_does_validation)
   })
 }
 

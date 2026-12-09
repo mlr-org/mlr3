@@ -157,6 +157,100 @@ test_that("convert_task looks up the task class in the namespace of its package"
   expect_error(convert_task(tsk("iris"), new_type = "compiler"), "closure")
 })
 
+test_that("convert_task drops the positive class of another target", {
+  data = data.table(
+    y = factor(rep(c("a", "b"), 10)),
+    y_binary = factor(rep(c("p", "q"), each = 10)),
+    y_multi = factor(rep(c("u", "v", "w", "x"), 5)),
+    x = 1:20
+  )
+  task = as_task_classif(data, target = "y", positive = "b")
+
+  converted = convert_task(task, target = "y_binary")
+  expect_identical(converted$positive, "p")
+  expect_null(converted$extra_args$positive)
+
+  converted = convert_task(task, target = "y_multi")
+  expect_subset("multiclass", converted$properties)
+  expect_null(converted$extra_args$positive)
+
+  task_regr = as_task_regr(task, target = "x")
+  expect_identical(task_regr$extra_args$positive, "b")
+  expect_identical(as_task_classif(task_regr, target = "y")$positive, "b")
+  expect_identical(as_task_classif(task_regr, target = "y_binary")$positive, "p")
+})
+
+test_that("convert_task handles unsupervised tasks", {
+  task = tsk("iris")
+  unsupervised = convert_task(task, new_type = "unsupervised")
+  expect_class(unsupervised, "TaskUnsupervised")
+  expect_length(unsupervised$target_names, 0L)
+  expect_set_equal(unsupervised$feature_names, c(task$feature_names, "Species"))
+  expect_set_equal(
+    convert_task(task, new_type = "unsupervised", drop_original_target = TRUE)$feature_names,
+    task$feature_names
+  )
+
+  task = tsk("mtcars")$filter(1:10)
+  unsupervised = convert_task(task, new_type = "unsupervised")
+  expect_identical(unsupervised$col_roles$name, "model")
+  expect_identical(unsupervised$nrow, 10L)
+
+  expect_no_warning({
+    supervised = convert_task(unsupervised, target = "mpg", new_type = "regr")
+  })
+  expect_class(supervised, "TaskRegr")
+  expect_identical(supervised$target_names, "mpg")
+  expect_set_equal(supervised$feature_names, task$feature_names)
+  expect_identical(supervised$col_roles$name, "model")
+
+  expect_identical(as_task_regr(unsupervised, target = "mpg")$target_names, "mpg")
+  expect_class(as_task_classif(as_task_unsupervised(iris), target = "Species"), "TaskClassif")
+})
+
+test_that("as_task_unsupervised converts supervised tasks", {
+  task = tsk("iris")
+  unsupervised = as_task_unsupervised(task)
+  expect_class(unsupervised, "TaskUnsupervised")
+  expect_true("Species" %chin% unsupervised$feature_names)
+  expect_class(task, "TaskClassif")
+  expect_true("Species" %nin% as_task_unsupervised(task, drop_original_target = TRUE)$feature_names)
+  expect_class(as_tasks_unsupervised(task)[[1L]], "TaskUnsupervised")
+  expect_class(as_tasks_unsupervised(list(task, unsupervised))[[1L]], "TaskUnsupervised")
+})
+  
+test_that("convert_task keeps levels, labels, and man of the task", {
+  data = data.table(
+    y = factor(rep(c("a", "b"), 10)),
+    f = factor(rep(c("u", "v", "w", "x"), 5)),
+    x = as.numeric(1:20)
+  )
+  task = as_task_regr(data, target = "x")
+  task$set_levels(list(f = c("u", "v")))
+  task$labels = c(f = "a factor")
+  task$man = "mlr3::mlr_tasks_test"
+
+  converted = convert_task(task)
+  expect_identical(converted$levels("f"), list(f = c("u", "v")))
+  expect_identical(sum(is.na(converted$data()$f)), 10L)
+  expect_identical(converted$labels[["f"]], "a factor")
+  expect_identical(converted$man, "mlr3::mlr_tasks_test")
+  expect_identical(convert_task(task, drop_levels = FALSE)$levels("f"), list(f = c("u", "v")))
+
+  # only unused levels of the target are dropped
+  task = as_task_regr(data, target = "x")$filter(which(data$f %in% c("u", "v")))
+  converted = convert_task(task, target = "f", new_type = "classif")
+  expect_identical(converted$class_names, c("u", "v"))
+  expect_identical(converted$levels("y")[[1L]], c("a", "b"))
+  task$filter(which(data$y == "a"))
+  expect_identical(convert_task(task, target = "f", new_type = "classif")$levels("y")[[1L]], c("a", "b"))
+
+  # level order of the positive class survives
+  task = as_task_classif(data, target = "y", positive = "b")
+  expect_identical(convert_task(task)$class_names, c("b", "a"))
+  expect_identical(as_task_classif(as_task_regr(task, target = "x"), target = "y")$class_names, c("b", "a"))
+})
+
 test_that("convert_task preserves internal_valid_task", {
   task = tsk("california_housing")
   task$internal_valid_task = sample(task$nrow, 10)
@@ -193,6 +287,17 @@ test_that("as_task_regr.TaskClassif forwards drop_original_target and drop_level
   expect_true("Species" %nin% drop$feature_names)
 })
 
+test_that("as_task_xx returns a task of the same type as-is", {
+  task = tsk("mtcars")
+  expect_identical(as_task_regr(task), task)
+  expect_error(as_task_regr(task, target = "hp"), "Received the following")
+  expect_error(as_task_regr(task, clone = NA), "clone")
+
+  task = tsk("iris")
+  expect_identical(as_task_classif(task), task)
+  expect_error(as_task_classif(task, target = "Species"), "Received the following")
+  expect_error(as_task_classif(task, clone = NA), "clone")
+})
 test_that("data.frame converters", {
   data("mtcars", package = "datasets")
   task = as_task_regr(mtcars, "mpg")
