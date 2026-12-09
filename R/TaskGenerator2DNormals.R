@@ -6,6 +6,9 @@
 #' @description
 #' A [TaskGenerator] for the 2d normals task in [mlbench::mlbench.2dnormals()].
 #'
+#' The classes are labeled with letters, so the number of classes `cl` is limited to 26.
+#' The default of the radius `r` is `sqrt(cl)`.
+#'
 #' @templateVar id 2dnormals
 #' @template task_generator
 #'
@@ -25,9 +28,9 @@ TaskGenerator2DNormals = R6Class(
     #' Creates a new instance of this [R6][R6::R6Class] class.
     initialize = function() {
       ps = ps(
-        cl = p_int(2L),
-        r = p_dbl(1L),
-        sd = p_dbl(0L)
+        cl = p_int(2L, 26L, default = 2L),
+        r = p_dbl(0),
+        sd = p_dbl(0, default = 1)
       )
 
       super$initialize(
@@ -49,6 +52,8 @@ TaskGenerator2DNormals = R6Class(
     #' @param ... (any)\cr
     #'   Additional arguments passed to [plot()].
     plot = function(n = 200L, pch = 19L, ...) {
+      n = assert_count(n, positive = TRUE, coerce = TRUE)
+      require_namespaces(self$packages)
       plot(private$.generate_obj(n), pch = pch, ...)
     }
   ),
@@ -60,7 +65,8 @@ TaskGenerator2DNormals = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      n_classes = self$param_set$values$cl %??% 2L
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, n_classes), target = "y")
     }
   )
 )

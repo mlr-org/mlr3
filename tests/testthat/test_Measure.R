@@ -105,6 +105,15 @@ test_that("check_prerequisites / predict_type", {
   expect_identical(res$classif.auc, NaN)
 })
 
+test_that("check_prerequisites / measure without predict type", {
+  prediction = lrn("classif.rpart")$train(tsk("sonar"))$predict(tsk("sonar"))
+  measure = msr("debug_classif")
+  measure$predict_type = NA_character_
+  expect_no_warning(assert_measure(measure, prediction = prediction))
+  expect_no_warning(prediction$score(measure))
+  expect_no_warning(assert_measure(msr("time_train"), prediction = prediction))
+})
+
 test_that("check_prerequisites / predict_sets", {
   task = tsk("sonar")
   learner = lrn("classif.featureless", predict_sets = "train")

@@ -179,6 +179,26 @@ test_that("weighted quantile helper function ignores observations with weight 0"
   expect_equal(unname(learner$model$quantiles), c(1.5, 2))
 })
 
+test_that("weighted quantile helper function finds ties independent of the scale of the weights", {
+  w = c(0.4, 0.2, 0.1, 0.5)
+  expect_equal(unname(quantile_weighted(1:4, 0.5, weights = w, continuous = FALSE)), 7 / 3)
+  for (scale in c(0.1, 3, 10, 1e6)) {
+    expect_equal(
+      quantile_weighted(1:4, 0.5, weights = w * scale, continuous = FALSE),
+      quantile_weighted(1:4, 0.5, weights = w, continuous = FALSE)
+    )
+  }
+  expect_equal(unname(quantile_weighted(1:3, 0.5, weights = c(0.1, 0.2, 0.3), continuous = FALSE)), 2.6)
+  expect_equal(unname(quantile_weighted(1:3, c(0, NA, 1), weights = c(0.1, 0.2, 0.3), continuous = FALSE)), c(1, NA, 3))
+
+  locations = map_dbl(c(1, 10), function(scale) {
+    task = as_task_regr(data.table(y = c(1, 2, 3, 4), x = 1:4, w = w * scale), target = "y")
+    task$set_col_roles("w", "weights_learner")
+    lrn("regr.featureless", robust = TRUE)$train(task)$model$location
+  })
+  expect_equal(locations, c(7 / 3, 7 / 3))
+})
+
 test_that("regr.featureless matches mean, sd, median, and mad", {
   task = tsk("mtcars")
   y = task$truth()

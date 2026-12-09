@@ -105,3 +105,27 @@ test_that("fget_keys on non-unique key column", {
   res = fget_keys(tab, i = c("k0001", "k0002"), j = "val", key = "key_col")
   expect_equal(res, c(1L, 2L))
 })
+
+# ujoin ------------------------------------------------------------------------
+
+test_that("ujoin updates matching rows and returns a copy", {
+  x = data.table(id = c("a", "b", "c"), type = c("t1", "t2", "t3"), levels = list(NULL, c("u", "v"), NULL))
+  y = data.table(id = c("c", "a"), type = c("new3", "new1"))
+  res = ujoin(x, y, key = "id")
+  expect_identical(res$id, c("a", "b", "c"))
+  expect_identical(res$type, c("new1", "t2", "new3"))
+  expect_identical(res$levels, x$levels)
+  expect_identical(x$type, c("t1", "t2", "t3"))
+
+  y = data.table(id = "b", levels = list(c("w", "x")), type = "new2")
+  res = ujoin(x, y, key = "id")
+  expect_identical(res$levels, list(NULL, c("w", "x"), NULL))
+  expect_identical(res$type, c("t1", "new2", "t3"))
+})
+
+test_that("ujoin ignores rows and columns that are not in x", {
+  x = data.table(id = c("a", "b"), type = c("t1", "t2"))
+  y = data.table(id = c("b", "z"), type = c("new2", "newz"), other = 1:2)
+  res = ujoin(x, y, key = "id")
+  expect_identical(res, data.table(id = c("a", "b"), type = c("t1", "new2")))
+})
