@@ -70,7 +70,7 @@ assert_tasks = function(
   # nolint next
   .var.name = vname(tasks)
 ) {
-  assert_list(tasks, types = "Task")
+  assert_list(tasks, types = "Task", .var.name = .var.name)
   invisible(lapply(
     tasks,
     assert_task,
@@ -123,8 +123,9 @@ test_matching_task_type = function(task_type, object, class) {
     return(TRUE)
   }
 
+  # a task type that is not registered in the reflections cannot match
   cl_object = fget_key(mlr_reflections$task_types, object$task_type, class, "type")
-  cl_task_type == cl_object
+  length(cl_task_type) == 1L && length(cl_object) == 1L && isTRUE(cl_task_type == cl_object)
 }
 
 
@@ -140,7 +141,7 @@ assert_learners = function(
   # nolint next
   .var.name = vname(learners)
 ) {
-  assert_list(learners, types = "Learner")
+  assert_list(learners, types = "Learner", .var.name = .var.name)
   if (unique_ids) {
     ids = map_chr(learners, "id")
     if (!test_character(ids, unique = TRUE)) {
@@ -151,12 +152,13 @@ assert_learners = function(
     learners,
     assert_learner,
     task = task,
-    task_type = NULL,
+    task_type = task_type,
     properties = properties,
     .var.name = .var.name
   ))
 }
 
+# checks shared by assert_learnable() and assert_predictable()
 # this does not check the validation task, as this is only possible once the validation set is known,
 # which happens during worker(), so it cannot be checked before that
 assert_task_learner = function(task, learner, param_values = NULL, cols = NULL) {
@@ -215,15 +217,6 @@ assert_task_learner = function(task, learner, param_values = NULL, cols = NULL) 
       error_input("Task '%s' has property '%s', but learner '%s' does not support that", task$id, tmp[1L], learner$id)
     }
   }
-
-  validate = get0("validate", learner)
-  if (!is.null(task$internal_valid_task) && (is.numeric(validate) || identical(validate, "test"))) {
-    error_config(
-      # nolint next
-      "Parameter 'validate' of Learner '%s' cannot be set to 'test' or a ratio when internal_valid_task is present, remove it first",
-      learner$id
-    )
-  }
 }
 
 #' @export
@@ -251,6 +244,15 @@ assert_learnable = function(task, learner, param_values = NULL) {
     )
   }
   assert_task_learner(task, learner, param_values)
+
+  validate = get0("validate", learner)
+  if (!is.null(task$internal_valid_task) && (is.numeric(validate) || identical(validate, "test"))) {
+    error_config(
+      # nolint next
+      "Parameter 'validate' of Learner '%s' cannot be set to 'test' or a ratio when internal_valid_task is present, remove it first",
+      learner$id
+    )
+  }
 }
 
 #' @export
@@ -368,7 +370,11 @@ assert_measure = function(measure, task = NULL, learner = NULL, prediction = NUL
 
   if (!is.null(prediction) && is.null(learner)) {
     # same as above but works without learner e.g. measure$score(prediction)
-    if (measure$check_prerequisites != "ignore" && measure$predict_type %nin% prediction$predict_types) {
+    if (
+      measure$check_prerequisites != "ignore" &&
+        !is_scalar_na(measure$predict_type) &&
+        measure$predict_type %nin% prediction$predict_types
+    ) {
       warning_config("Measure '%s' is missing predict type '%s' of prediction", measure$id, measure$predict_type)
     }
   }
@@ -398,7 +404,7 @@ assert_scorable = function(measure, task, learner, prediction = NULL, .var.name 
 #' @rdname mlr_assertions
 # nolint next
 assert_measures = function(measures, task = NULL, learner = NULL, .var.name = vname(measures)) {
-  assert_list(measures, types = "Measure")
+  assert_list(measures, types = "Measure", .var.name = .var.name)
   lapply(measures, assert_measure, task = task, learner = learner, .var.name = .var.name)
   if (anyDuplicated(ids(measures))) {
     error_input("Measures need to have unique IDs")
@@ -431,7 +437,7 @@ assert_resampling = function(resampling, instantiated = NULL, .var.name = vname(
 #' @rdname mlr_assertions
 # nolint next
 assert_resamplings = function(resamplings, instantiated = NULL, .var.name = vname(resamplings)) {
-  assert_list(resamplings, types = "Resampling")
+  assert_list(resamplings, types = "Resampling", .var.name = .var.name)
   invisible(lapply(resamplings, assert_resampling, instantiated = instantiated, .var.name = .var.name))
 }
 
@@ -502,7 +508,7 @@ assert_range = function(range, .var.name = vname(range)) {
 #' @rdname mlr_assertions
 # nolint next
 assert_row_ids = function(row_ids, task = NULL, null.ok = FALSE, .var.name = vname(row_ids)) {
-  row_ids = assert_integerish(row_ids, coerce = TRUE, null.ok = null.ok)
+  row_ids = assert_integerish(row_ids, coerce = TRUE, null.ok = null.ok, .var.name = .var.name)
   if (!is.null(task)) {
     if (any(row_ids %nin% task$row_ids)) {
       error_input("The provided row ids do not exist in task '%s'", task$id)
@@ -582,6 +588,41 @@ assert_quantiles = function(learner, quantile_response = FALSE) {
 
   if (quantile_response && is.null(learner$quantile_response)) {
     error_config("Quantile response must be set via `$quantile_response`")
+  }
+
+  invisible(learner)
+}
+
+# checks that the model of a learner was trained for the quantiles currently set in the learner
+assert_quantiles_model = function(learner, model) {
+  if (is.null(model$quantiles)) {
+    error_config(
+      "Learner '%s' was not trained to predict quantiles, train it with predict type 'quantiles'",
+      learner$id
+    )
+  }
+
+  # models of earlier versions do not store the probabilities
+  if (is.null(model$quantile_probs)) {
+    return(invisible(learner))
+  }
+
+  if (!identical(model$quantile_probs, learner$quantiles)) {
+    error_config(
+      "Learner '%s' was trained for the quantiles %s, but `$quantiles` is now %s, train it again",
+      learner$id,
+      str_collapse(model$quantile_probs),
+      str_collapse(learner$quantiles)
+    )
+  }
+
+  if (!identical(model$quantile_response, learner$quantile_response)) {
+    error_config(
+      "Learner '%s' was trained with the quantile response %s, but `$quantile_response` is now %s, train it again",
+      learner$id,
+      model$quantile_response,
+      learner$quantile_response
+    )
   }
 
   invisible(learner)

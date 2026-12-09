@@ -72,8 +72,8 @@ Suggests:
     datasets,
     future.callr,
     mlr3data,
+    pak,
     progressr,
-    remotes,
     RhpcBLASctl,
     rpart,
     testthat (>= 3.3.0)

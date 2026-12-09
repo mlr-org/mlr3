@@ -28,19 +28,26 @@ print_data_table = function(x, hidden_columns) {
   hidden_columns = intersect(names(x), hidden_columns)
   extra_class = class(x)[1L]
   set_data_table_class(x)
+  # the class is changed by reference, so it must be restored if printing fails
+  on.exit(set_data_table_class(x, extra_class), add = TRUE)
   print(x[, .SD, .SDcols = !hidden_columns])
   if (length(hidden_columns)) {
     catf(str_indent("Hidden columns:", hidden_columns))
   }
-  set_data_table_class(x, extra_class)
+  invisible(x)
 }
 
 clone_without = function(x, y) {
   y_prev = x[[y]]
+  # x is modified by reference, so the field must be restored if cloning fails or is interrupted
+  on.exit(
+    {
+      x[[y]] = y_prev
+    },
+    add = TRUE
+  )
   x[[y]] = NULL
-  x2 = x$clone(deep = TRUE)
-  x[[y]] = y_prev
-  x2
+  x$clone(deep = TRUE)
 }
 
 clone_rep = function(x, n) {
@@ -63,7 +70,10 @@ row_any_na = function(x) {
 #' @export
 #' @rdname mlr_assertions
 assert_validate = function(x) {
-  if (test_numeric(x, lower = 0, upper = 1, len = 1L, any.missing = FALSE)) {
+  if (test_number(x)) {
+    if (x <= 0 || x >= 1) {
+      error_config("A validation ratio must be larger than 0 and smaller than 1, but is %s", format(x))
+    }
     return(x)
   }
   assert_choice(x, c("predefined", "test"), null.ok = TRUE)
@@ -125,6 +135,10 @@ quantile_weighted = function(x, probs, na.rm = FALSE, weights = NULL, digits = 7
     pivots = c(0, cumsum(weights))
     weight_targets = pivots[[length(pivots)]] * probs
     weight_targets[weight_targets < 0] = 0 # since we allow -100 * .Machine$double.eps probs
+    # a target that equals a pivot up to rounding errors is a tie, so we move it onto the pivot
+    nearest = pivots[findInterval(weight_targets, (pivots[-1L] + pivots[-length(pivots)]) / 2) + 1L]
+    is_tie = which(abs(weight_targets - nearest) <= sqrt(.Machine$double.eps) * pivots[[length(pivots)]])
+    weight_targets[is_tie] = nearest[is_tie]
     pivots_used = pivots[-length(pivots)]
     hi_indices = findInterval(weight_targets, pivots_used)
     lo_indices = hi_indices - (weight_targets %in% pivots_used[-1]) # use weighted average for ties

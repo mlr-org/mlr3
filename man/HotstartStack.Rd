@@ -126,10 +126,12 @@ Learners are added to the hotstart stack.}
 \if{latex}{\out{\hypertarget{method-HotstartStack-start_cost}{}}}
 \subsection{\code{HotstartStack$start_cost()}}{
   Calculates the cost for each learner of the stack to hot start the target \code{learner}.
+The costs are returned in the order of the rows of \verb{$stack}, which is sorted by task and learner hash.
 
 The following cost values can be returned:
 \itemize{
 \item \code{NA_real_}: Learner is unsuitable to hot start target \code{learner}.
+This includes learners whose hotstart parameter is not set.
 \item \code{-1}: Hotstart learner in the stack and target \code{learner} are identical.
 \item \code{0} Cost for hot starting backwards is always 0.
 \item \verb{> 0} Cost for hot starting forward.
@@ -144,10 +146,13 @@ The following cost values can be returned:
     \describe{
       \item{\code{learner}}{\link{Learner}\cr
 Target learner.}
-      \item{\code{task_hash}}{\link{Task}\cr
+      \item{\code{task_hash}}{(\code{character(1)})\cr
 Hash of the task on which the target learner is trained.}
     }
     \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    \code{numeric()}.
   }
 }
 

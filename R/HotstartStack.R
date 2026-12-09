@@ -89,7 +89,7 @@ HotstartStack = R6Class(
 
       walk(learners, function(learner) {
         if (!is.null(get0("validate", learner))) {
-          error_input("Hotstart learners that did validation is currently not supported.")
+          error_input("Hotstart learners that did validation are currently not supported.")
         } else if (is.null(learner$model)) {
           error_input("Learners must be trained before adding them to the hotstart stack.")
         } else if (is_marshaled_model(learner$model)) {
@@ -123,20 +123,22 @@ HotstartStack = R6Class(
 
     #' @description
     #' Calculates the cost for each learner of the stack to hot start the target `learner`.
+    #' The costs are returned in the order of the rows of `$stack`, which is sorted by task and learner hash.
     #'
     #' The following cost values can be returned:
     #'
     #' * `NA_real_`: Learner is unsuitable to hot start target `learner`.
+    #'   This includes learners whose hotstart parameter is not set.
     #' * `-1`: Hotstart learner in the stack and target `learner` are identical.
     #' * `0` Cost for hot starting backwards is always 0.
     #' * `> 0` Cost for hot starting forward.
     #'
     #' @param learner [Learner]\cr
     #'   Target learner.
-    #' @param task_hash [Task]\cr
+    #' @param task_hash (`character(1)`)\cr
     #'   Hash of the task on which the target learner is trained.
     #'
-    # @return `numeric()`.
+    #' @return `numeric()`.
     start_cost = function(learner, task_hash) {
       if (!nrow(self$stack)) {
         return(numeric(0))
@@ -145,13 +147,14 @@ HotstartStack = R6Class(
       .task_hash = assert_string(task_hash)
       hotstart_id = learner$param_set$ids(tags = "hotstart")
 
-      set(self$stack, j = "cost", value = NA_real_)
-      cost = self$stack[
+      cost = rep(NA_real_, nrow(self$stack))
+      ii = self$stack[
         list(.task_hash, .learner_hash),
-        "cost" := map_dbl(get("start_learner"), function(l) calculate_cost(l, learner, hotstart_id)),
-        on = c("task_hash", "learner_hash")
-      ][, get("cost")]
-      self$stack[, "cost" := NULL]
+        on = c("task_hash", "learner_hash"),
+        nomatch = NULL,
+        which = TRUE
+      ]
+      cost[ii] = map_dbl(self$stack$start_learner[ii], function(l) calculate_cost(l, learner, hotstart_id))
       cost
     },
 
@@ -184,7 +187,7 @@ HotstartStack = R6Class(
         return(NULL)
       }
       .learner_hash = learner_hotstart_hash(assert_learner(learner))
-      .task_hash = assert_character(task_hash, len = 1L)
+      .task_hash = assert_string(task_hash)
       hotstart_id = learner$param_set$ids(tags = "hotstart")
 
       start_learner = self$stack[list(.task_hash, .learner_hash), on = c("task_hash", "learner_hash"), nomatch = NULL][,
@@ -215,7 +218,14 @@ calculate_cost = function(start_learner, learner, hotstart_id) {
     return(NA_real_)
   }
 
-  cost = learner$param_set$values[[hotstart_id]] - start_learner$param_set$values[[hotstart_id]]
+  target_value = learner$param_set$values[[hotstart_id]]
+  start_value = start_learner$param_set$values[[hotstart_id]]
+  # without a value the model was or will be trained with the default of the upstream function, which is unknown here
+  if (is.null(target_value) || is.null(start_value)) {
+    return(NA_real_)
+  }
+
+  cost = target_value - start_value
   if (cost == 0) {
     return(-1)
   }

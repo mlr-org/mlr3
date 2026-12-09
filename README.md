@@ -280,6 +280,12 @@ Please consult the [wiki](https://github.com/mlr-org/mlr3/wiki/) for a
 a [pull request
 guide](https://github.com/mlr-org/mlr3/wiki/PR-Guidelines).
 
+## Acknowledgements
+
+This work is supported by the [Mathematical Research Data Initiative
+(MaRDI)](https://www.mardi4nfdi.de/about/mission), a consortium of the
+German National Research Data Infrastructure (NFDI).
+
 ## Citing mlr3
 
 If you use mlr3, please cite our [JOSS
