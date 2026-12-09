@@ -5,6 +5,8 @@
   If no fallback learner is available, `default_fallback()` now raises an error instead of returning `NULL` (#1545).
 * fix: Mutating a shallow clone of a task via `$rename()`, `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or `$positive` no longer modifies the column information of the original task.
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
+* fix: `tgen("moons")` now raises an error that names the missing parameter if `sigma` is not set.
+  Previously, `$generate()` failed with "invalid arguments".
 * fix: `Resampling$instantiate()` on a task without groups now drops the groups of a task the resampling was instantiated on before.
   Previously, `$train_set()` and `$test_set()` translated the row ids with the groups of the earlier task and returned wrong row ids.
 * fix: `lrn("classif.debug")` and `lrn("regr.debug")` with `predict_missing_type = "omit"` now omit the share of predictions given by `predict_missing`.
@@ -15,8 +17,13 @@
 * BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
   Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
   Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
+* fix: `tgen("simplex")` now raises an informative error if `n` is too small for the dimension `d` to draw at least one observation per class.
+  Previously, `$generate()` failed with an assertion on the levels of the target.
+  The id of the generated task now contains the number of rows of the task instead of `n`.
 * fix: `lrn("regr.featureless")` with `robust = TRUE` and observation weights now returns the same weighted median and MAD if all weights are multiplied by a constant.
   Previously, the result depended on rounding errors in the cumulated weights.
+* fix: `$plot()` of task generators now checks the number of samples `n`.
+  Previously, values like `n = 0` resulted in errors like "subscript out of bounds".
 * fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
   Previously, levels set with `$set_levels()` were reset to the levels of the backend, so that values removed from the task reappeared.
   `drop_levels = TRUE` now only drops unused levels of the target, as documented, and no longer the unused levels of features.
@@ -25,14 +32,20 @@
   Previously, the task kept a single class level and could no longer be printed or trained on.
 * fix: `assert_learners()` now checks the argument `task_type`.
   Previously, the argument was ignored.
+* fix: `tgen("2dnormals")`, `tgen("simplex")`, and `tgen("spirals")` now accept all values that mlbench accepts for the radius `r` (lower bound 0 instead of 1), the side length `sides`, and the number of `cycles` (numeric instead of integer).
+  The defaults of `cl`, `sd`, `sd1`, and `sd2` of `tgen("2dnormals")` and `tgen("smiley")` are now documented.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
+* fix: `tgen("xor")` now documents the default `d = 2` and rejects `d = 1`.
+  Previously, the default was documented as `d = 1`, and `d = 1` was accepted but failed in `$generate()`.
 * fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
   Previously, arguments like `target` were silently ignored and the task was returned with its old target.
   Use `convert_task()` to change the target.
 * fix: `assert_learner()`, `assert_measure()`, `assert_learnable()`, and `assert_predictable()` now raise an informative error for a task type that is not registered in `mlr_reflections$task_types`.
   Previously, they failed with "argument is of length zero".
+* fix: `tgen("2dnormals")`, `tgen("xor")`, and `tgen("simplex")` now reject parameter values that result in more than 26 classes (`cl > 26`, `d > 5`, and `d > 25`, respectively).
+  Previously, the target of the generated task silently contained missing values, because the classes are labeled with letters.
 * fix: `print()` for the result of `score_roc_measures()` now shows the confusion matrix with the truth in rows and the prediction in columns, as labeled.
   Previously, the counts of false positives and false negatives were shown in each other's place.
   `score_roc_measures()` now returns unnamed scores, ignores observation weights so that the measures match the returned confusion matrix, and raises an error for predictions that are not binary classification predictions.
