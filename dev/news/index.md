@@ -39,6 +39,12 @@
   `predict_missing_type = "omit"` now omit the share of predictions
   given by `predict_missing`. Previously, this share was returned and
   the rest was omitted.
+- fix: Task generators based on mlbench now always assign the same label
+  to the same class and return a task with all classes as levels.
+  Previously, the labels were assigned in the order of the classes that
+  were drawn, so that for a small `n` the label `"B"` of
+  `tgen("2dnormals", cl = 5)` could refer to class 5, and `$generate(1)`
+  failed.
 - fix: `BenchmarkResult$combine()` and
   [`c()`](https://rdrr.io/r/base/c.html) no longer fail if the benchmark
   result to add is empty.
@@ -405,6 +411,12 @@
   e.g. `seq(0.1, 0.9, by = 0.1)`, can be scored. Both measures now raise
   an informative error that lists the predicted quantiles if `alpha` is
   not among them.
+- fix: `msr("selected_features")` now uses the supplied learner’s
+  feature extraction, supporting ensembles and respecting wrapper
+  feature imputation
+  ([\#1604](https://github.com/mlr-org/mlr3/issues/1604)). Wrappers that
+  report support for selected features but cannot extract them now raise
+  their extraction error instead of returning `NA`.
 - fix:
   [`as_measure()`](https://mlr3.mlr-org.com/dev/reference/as_measure.md)
   and
