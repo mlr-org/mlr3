@@ -64,7 +64,7 @@ TaskGeneratorCassini = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, 3L), target = "y")
     }
   )
 )

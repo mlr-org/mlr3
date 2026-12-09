@@ -62,7 +62,8 @@ TaskGeneratorXor = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      n_classes = 2L^((self$param_set$values$d %??% 2L) - 1L)
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, n_classes), target = "y")
     }
   )
 )

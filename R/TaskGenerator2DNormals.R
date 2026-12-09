@@ -65,7 +65,8 @@ TaskGenerator2DNormals = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      n_classes = self$param_set$values$cl %??% 2L
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, n_classes), target = "y")
     }
   )
 )
