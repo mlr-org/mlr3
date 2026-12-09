@@ -48,6 +48,8 @@ TaskGeneratorMoons = R6Class(
     #' @param ... (any)\cr
     #'   Additional arguments passed to [plot()].
     plot = function(n = 200L, pch = 19L, ...) {
+      n = assert_count(n, positive = TRUE, coerce = TRUE)
+      require_namespaces(self$packages)
       tab = private$.generate_obj(n)
       plot(tab$x1, tab$x2, pch = pch, col = tab$y, ...)
     }
@@ -55,7 +57,7 @@ TaskGeneratorMoons = R6Class(
 
   private = list(
     .generate_obj = function(n) {
-      sigma = self$param_set$values$sigma
+      sigma = self$param_set$get_values()$sigma
 
       n1 = n %/% 2L
       n2 = n - n1

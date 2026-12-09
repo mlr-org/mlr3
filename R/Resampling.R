@@ -57,6 +57,14 @@
 #' Next, the grouping information is replaced with the respective row ids to generate training and test sets.
 #' The sets can be accessed via `$train_set(i)` and `$test_set(i)`, respectively.
 #'
+#' Note that the groups are sampled irrespective of their size.
+#' Parameters like `folds` or `ratio` therefore refer to the number of groups and not to the number of observations.
+#' If the groups differ in size, the training and test sets can differ considerably in their number of observations,
+#' e.g., the test sets of a cross-validation are balanced in the number of groups but not in the number of
+#' observations.
+#' Keep this in mind when aggregating the performance with a macro average,
+#' as each iteration gets the same weight regardless of the size of its test set.
+#'
 #' @section Inheriting:
 #' It is possible to overwrite both `private$.get_instance()` to have full control,
 #' or only `private$.sample()` when one wants to use the pre-defined mechanism for stratification and grouping.
@@ -154,6 +162,11 @@ Resampling = R6Class(
     #' Materializes fixed training and test splits for a given task and stores them in `r$instance`
     #' in an arbitrary format.
     #'
+    #' The instance is not updated if the parameter values are changed afterwards.
+    #' `$iters` is usually derived from the current parameter values,
+    #' while `$train_set()`, `$test_set()`, and `$hash` still refer to the old instance.
+    #' Call `$instantiate()` again after changing the parameter values of an instantiated resampling.
+    #'
     #' @param task ([Task])\cr
     #'   Task used for instantiation.
     #'
@@ -225,7 +238,8 @@ Resampling = R6Class(
     #' @field hash (`character(1)`)\cr
     #' Hash (unique identifier) for this object.
     #' If the object has not been instantiated yet, `NA_character_` is returned.
-    #' The hash is calculated based on the class name, the id, the parameter set, and the instance.
+    #' The hash is calculated based on the class name, the id, the parameter set, the instance,
+    #' and the groups of the task, if any.
     hash = function(rhs) {
       assert_ro_binding(rhs)
       if (!self$is_instantiated) {
@@ -233,7 +247,13 @@ Resampling = R6Class(
       }
 
       if (is.null(private$.hash)) {
-        private$.hash = calculate_hash(list(class(self), self$id, self$param_set$values, self$instance))
+        private$.hash = calculate_hash(list(
+          class(self),
+          self$id,
+          self$param_set$values,
+          self$instance,
+          private$.groups
+        ))
       }
 
       private$.hash
@@ -318,18 +338,17 @@ Resampling = R6Class(
     .get_instance = function(task) {
       strata = task$strata
       groups = task$groups
-      if (is.null(strata)) {
-        if (is.null(groups)) {
-          private$.sample(task$row_ids, task = task)
-        } else {
-          private$.groups = groups
-          private$.sample(unique(groups$group), task = task)
-        }
-      } else {
-        if (!is.null(groups)) {
-          error_input("Cannot combine stratification with grouping")
-        }
+      if (!is.null(strata) && !is.null(groups)) {
+        error_input("Cannot combine stratification with grouping")
+      }
+      # reset the groups of a task the resampling was instantiated on before
+      private$.groups = groups
+      if (!is.null(strata)) {
         private$.combine(lapply(strata$row_id, private$.sample, task = task))
+      } else if (is.null(groups)) {
+        private$.sample(task$row_ids, task = task)
+      } else {
+        private$.sample(unique(groups$group), task = task)
       }
     },
 
