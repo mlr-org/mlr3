@@ -833,6 +833,18 @@ test_that("task hashes during resample", {
   expect_equal(resampling_task_hashes(task, resampling, learner), task$hash)
 })
 
+test_that("task hashes during resample ignore the internal validation task if the learner does not validate", {
+  task = tsk("iris")
+  task$internal_valid_task = 1:20
+  resampling = rsmp("cv", folds = 2L)$instantiate(task)
+  learner = lrn("classif.debug")
+  rr = resample(task, learner, resampling, store_models = TRUE)
+  expect_equal(
+    resampling_task_hashes(task, resampling, learner),
+    map_chr(rr$learners, function(learner) learner$state$task_hash)
+  )
+})
+
 test_that("integer vector can be passed to internal_valid_task", {
   task = tsk("iris")$filter(1:5)
   task$internal_valid_task = 5

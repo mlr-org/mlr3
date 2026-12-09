@@ -1,28 +1,97 @@
 # mlr3 (development version)
 
 * BREAKING CHANGE: `as_task_classif()` and `as_task_regr()` now raise an error if the target column contains missing values instead of showing a message (#1442).
+* feat: `default_fallback()` now supports learners that inherit directly from `Learner`, e.g., `mlr3pipelines::GraphLearner`, by dispatching on their `task_type`.
+  If no fallback learner is available, `default_fallback()` now raises an error instead of returning `NULL` (#1545).
 * fix: Mutating a shallow clone of a task via `$rename()`, `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or `$positive` no longer modifies the column information of the original task.
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
+* fix: `tgen("moons")` now raises an error that names the missing parameter if `sigma` is not set.
+  Previously, `$generate()` failed with "invalid arguments".
 * fix: `Resampling$instantiate()` on a task without groups now drops the groups of a task the resampling was instantiated on before.
   Previously, `$train_set()` and `$test_set()` translated the row ids with the groups of the earlier task and returned wrong row ids.
+* fix: `lrn("classif.debug")` and `lrn("regr.debug")` with `predict_missing_type = "omit"` now omit the share of predictions given by `predict_missing`.
+  Previously, this share was returned and the rest was omitted.
+* fix: Task generators based on mlbench now always assign the same label to the same class and return a task with all classes as levels.
+  Previously, the labels were assigned in the order of the classes that were drawn, so that for a small `n` the label `"B"` of `tgen("2dnormals", cl = 5)` could refer to class 5, and `$generate(1)` failed.
 * fix: `BenchmarkResult$combine()` and `c()` no longer fail if the benchmark result to add is empty.
+* BREAKING CHANGE: `ContextResample$learner` can no longer be replaced by another learner in a callback.
+  Previously, a learner assigned in the stage `on_resample_begin` was trained and its model and predictions were stored under the original learner, and a learner assigned in a later stage was silently ignored.
+  Callbacks can still modify the learner in place, e.g. write to `context$learner$state`.
+* fix: `tgen("simplex")` now raises an informative error if `n` is too small for the dimension `d` to draw at least one observation per class.
+  Previously, `$generate()` failed with an assertion on the levels of the target.
+  The id of the generated task now contains the number of rows of the task instead of `n`.
+* fix: `lrn("regr.featureless")` with `robust = TRUE` and observation weights now returns the same weighted median and MAD if all weights are multiplied by a constant.
+  Previously, the result depended on rounding errors in the cumulated weights.
+* fix: `$plot()` of task generators now checks the number of samples `n`.
+  Previously, values like `n = 0` resulted in errors like "subscript out of bounds".
+* fix: `convert_task()` now keeps the factor levels, column labels, `$man`, and `$characteristics` of the task.
+  Previously, levels set with `$set_levels()` were reset to the levels of the backend, so that values removed from the task reappeared.
+  `drop_levels = TRUE` now only drops unused levels of the target, as documented, and no longer the unused levels of features.
 * fix: `benchmark()` with callbacks that write to `$data_extra` now stores the extra data with the experiment that produced it, instead of assigning it to another task, learner, or resampling.
+* fix: `TaskClassif$droplevels()` now leaves the task unchanged if it fails because fewer than two levels of the target would remain.
+  Previously, the task kept a single class level and could no longer be printed or trained on.
+* fix: `assert_learners()` now checks the argument `task_type`.
+  Previously, the argument was ignored.
+* fix: `tgen("2dnormals")`, `tgen("simplex")`, and `tgen("spirals")` now accept all values that mlbench accepts for the radius `r` (lower bound 0 instead of 1), the side length `sides`, and the number of `cycles` (numeric instead of integer).
+  The defaults of `cl`, `sd`, `sd1`, and `sd2` of `tgen("2dnormals")` and `tgen("smiley")` are now documented.
 * fix: `BenchmarkResult$filter()`, `$resample_result()`, and `$set_threshold()` now raise an error if `i` contains missing values.
   Previously, `$filter(i = NA)` silently removed all resample results.
+* fix: `tgen("xor")` now documents the default `d = 2` and rejects `d = 1`.
+  Previously, the default was documented as `d = 1`, and `d = 1` was accepted but failed in `$generate()`.
+* fix: `lrn("regr.debug")` with `predict_missing` and predict type `"se"` now returns missing values for the same observations in the response and the standard error.
+* fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a task that already has the requested type.
+  Previously, arguments like `target` were silently ignored and the task was returned with its old target.
+  Use `convert_task()` to change the target.
+* fix: `assert_learner()`, `assert_measure()`, `assert_learnable()`, and `assert_predictable()` now raise an informative error for a task type that is not registered in `mlr_reflections$task_types`.
+  Previously, they failed with "argument is of length zero".
+* fix: `tgen("2dnormals")`, `tgen("xor")`, and `tgen("simplex")` now reject parameter values that result in more than 26 classes (`cl > 26`, `d > 5`, and `d > 25`, respectively).
+  Previously, the target of the generated task silently contained missing values, because the classes are labeled with letters.
 * fix: `print()` for the result of `score_roc_measures()` now shows the confusion matrix with the truth in rows and the prediction in columns, as labeled.
   Previously, the counts of false positives and false negatives were shown in each other's place.
   `score_roc_measures()` now returns unnamed scores, ignores observation weights so that the measures match the returned confusion matrix, and raises an error for predictions that are not binary classification predictions.
 * fix: `LearnerRegr`'s `$hash` and `$phash` now include `$quantiles` and `$quantile_response`, so learners predicting different quantiles are no longer treated as identical, e.g., when combining resample results (#1518).
   Subclasses of `Learner` can now add fields to the hash via the private field `$.extra_hash`.
+* fix: `Prediction$score()` and `Measure$score()` no longer warn that a measure is "missing predict type 'NA'" if the measure does not use a predict type.
+* fix: `default_fallback()` no longer raises an error for learners with predict type `"quantiles"` whose `$quantiles` are not set (#1646).
+  The fallback learner now uses the `$quantiles` and `$quantile_response` of the learner when it is trained and when it predicts, so quantiles set or changed after `$encapsulate()` are respected.
+* fix: `lrn("classif.debug")` now continues from the stored model when hotstarting and only updates `iter`.
+  Previously, the model was rebuilt without the fields written by `check_pid`, `count_marshaling`, and `save_tasks`, and the response was drawn again without the weights.
+* fix: `Learner$predict()` and `Learner$predict_newdata()` no longer raise an error about the `validate` field of the learner if the task to predict on has an internal validation task.
+  The setting only concerns training.
+* fix: `as_task_unsupervised()` now converts supervised tasks to a `TaskUnsupervised` instead of returning them unchanged.
+  `convert_task()` now supports `new_type = "unsupervised"` and no longer warns when converting an unsupervised task.
+  `as_task_classif()` and `as_task_regr()` gained methods for `TaskUnsupervised`.
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
+* fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
+  Previously, misspelled arguments like `positve` were silently ignored.
+* fix: `resample()` and `benchmark()` with `allow_hotstart = TRUE` now find the hotstart learners if the task has an internal validation task and the learner does not validate.
+  Previously, the hash of the task used for the lookup included the internal validation task, which is removed before training, so no learner was found and all models were trained from scratch.
 * fix: `as_prediction_classif()` and `as_prediction_regr()` now store all columns that are not reserved prediction columns as extra data, so predictions with extra data survive the round trip through `as.data.table()`.
   `as_prediction_regr()` now also reconstructs quantile predictions from columns named `q<prob>` and raises an error for tables with a `distr` column.
   `PredictionClassif` and `PredictionRegr` now reject extra data whose names collide with reserved prediction columns (#1517).
+* fix: `convert_task()`, `as_task_classif()`, and `as_task_regr()` no longer fail if the task has a positive class and the new target is a different column.
+  The positive class is now only kept if it is a class of the new binary target.
+* fix: `assert_validate()` now rejects the validation ratios 0 and 1, so that setting `$validate` of a learner to one of them raises an error.
+  Previously, the error was raised during training and did not mention `validate`.
+* fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented.
+* fix: `lrn("regr.featureless")` now declares `FALSE` as the default of `robust`, as documented, and no longer initializes it in `$param_set$values`.
+  Previously, the declared default was `TRUE`, and a learner with `robust` unset predicted the median.
+  The behavior of a newly initialized featureless learner did not change.
+* BREAKING CHANGE: `install_pkgs()` now installs packages with `pak::pkg_install()` instead of the remotes package.
+  Arguments in `...` are passed to `pak::pkg_install()`, so `force` is no longer available.
+  Repositories with a branch, tag, commit, or pull request, e.g. `"mlr-org/mlr3learners@main"`, are now recognized as the same package as `"mlr3learners"` and replace it.
+* fix: `install_pkgs()` and `extract_pkgs()` now work on an empty list, and `extract_pkgs()` raises an informative error for objects it cannot handle.
 * fix: `ResampleResult$filter()` now keeps the iterations sorted, so that combining a filtered result with `c()` no longer errors and `$predictions()` and `$learners` stay ordered by iteration.
   Tasks, learners, resamplings, and extra data that are no longer referenced are now removed from the filtered result.
+* fix: `lrn("classif.rpart")` and `lrn("regr.rpart")` now raise an informative error if the task has no features.
+* fix: `lrn("classif.debug")` now checks that `sleep_train` and `sleep_predict` are functions, and computes the internal validation scores if `predict_missing` is set.
+  `lrn("classif.debug")` and `lrn("regr.debug")` no longer fail if `predict_missing_type` is set without `predict_missing`.
+* fix: `as_learner()` with `clone = TRUE` and `discard_state = TRUE` no longer removes the state of the input learner if cloning fails or is interrupted.
 * fix: `rsmp("cv")` and `rsmp("repeated_cv")` on a stratified task now create folds whose sizes differ by at most one observation.
   Previously, each stratum assigned its remainder to the first folds, so that e.g. 10 strata with 11 observations each and 10 folds resulted in one fold with 20 and nine folds with 10 observations.
   Stratified instances created with the same seed differ from those of earlier versions.
+* fix: `lrn("regr.featureless")` and `lrn("regr.debug")` now raise an error if `$quantiles` or `$quantile_response` are changed after training, or if the predict type is set to `"quantiles"` after training.
+  Previously, `lrn("regr.featureless")` returned the quantiles of the trained model labeled with the new probabilities.
 * fix: `BenchmarkResult$obs_loss()` now works for benchmark results with learners of different predict types, instead of failing with an error about inconsistent columns.
 * fix: `Measure$aggregate()` with `average = "macro_weighted"` now takes the weights and the number of samples from the predict sets of the measure instead of always using the test set.
   Previously, measures on other predict sets were aggregated to `NaN` or weighted by the size of the test sets.
@@ -74,17 +143,24 @@
 * fix: `PredictionRegr` now checks that the quantiles matrix is numeric, that its `probs` attribute matches the number of columns and is unique, and that the quantile response is one of the predicted quantiles.
 * fix: `msr("regr.pinball")` and `msr("regr.rqr")` now match `alpha` to the predicted quantiles with a numerical tolerance, so that quantiles created with `seq()`, e.g. `seq(0.1, 0.9, by = 0.1)`, can be scored.
   Both measures now raise an informative error that lists the predicted quantiles if `alpha` is not among them.
+* fix: `msr("selected_features")` now uses the supplied learner's feature extraction, supporting ensembles and respecting wrapper feature imputation (#1604). Wrappers that report support for selected features but cannot extract them now raise their extraction error instead of returning `NA`.
 * fix: `as_measure()` and `as_measures()` with `clone = TRUE` now return a deep clone, so that the parameter set is no longer shared with the original measure.
   `as_measure(NULL)` without a task type and `default_measures()` for a task type without a default measure now raise an informative error.
 * fix: `as_resampling()` and `as_resamplings()` with `clone = TRUE` now return a deep clone, so that changing the parameter values of the clone no longer changes the original resampling.
 * fix: `Learner$encapsulate()`: a `when` handler now also decides for errors of class `Mlr3ErrorConfig`, which previously always errored even when a handler was registered (#1500).
+* fix: `HotstartStack$start_cost()` and training a learner with a `$hotstart_stack` no longer fail with "argument is of length zero" if the hotstart parameter of the learner or of a learner in the stack is not set.
+  Such learners are not used for hotstarting.
 * fix: `resample()` and `benchmark()` with `store_models = FALSE` now also discard the model, the training task copy, and the data prototype of the fallback learner, which were kept for every iteration (#1510).
 * fix: `ResampleResult$prediction()` now checks the argument `predict_sets` and returns an empty list for an empty `ResampleResult`, as documented.
   `ResampleResult$iters` is now read-only.
 * fix: `msr("time_train")`, `msr("time_predict")`, and `msr("time_both")` now return `NA` instead of `0` if the learner was not trained or did not predict yet.
   The field `$stages` of `MeasureElapsedTime` is now checked on assignment.
+* fix: `HotstartStack$start_cost()` no longer leaves a `cost` column in `$stack` if it fails, which made the next `$add()` fail with an error about inconsistent columns.
 * fix: `Task$rbind()` now invalidates `$row_hash` and `$col_hashes`, so `resample()` and `benchmark()` detect resamplings instantiated before the rows were added.
   `$materialize_view()`, `$labels`, `$col_info`, `$backend`, `$extra_args`, and `TaskClassif$positive` now invalidate the cached task hash, and `$extra_args` is now part of the task hash.
+* fix: `HotstartStack` with a `hotstart_threshold` no longer fails when adding learners without a hotstart parameter of that name or learners whose hotstart parameter is not set.
+  The former are always added, the latter are not added.
+  Missing values in `hotstart_threshold` now raise an error on construction.
 * fix: `partition()` now raises an informative error if `ratio` contains missing or negative values.
 * fix: `rsmp("repeated_cv")` now raises an informative error on instantiation if the parameter `repeats` is not set.
 * fix: `Measure$aggregate()` with `average = "custom"` now raises an informative error if the measure has no `aggregator`, instead of failing with "attempt to apply non-function".
@@ -94,7 +170,9 @@
 * fix: `Task$set_row_roles()` now stores row ids as integers, so the same set of rows no longer results in different task hashes depending on the type of the passed row ids.
   Assigning to `$row_roles` now raises an error for row ids that do not exist in the backend.
 * fix: `as_task_classif()`, `as_task_regr()`, `as_task_unsupervised()`, and `as_tasks_unsupervised()` with `clone = TRUE` now return a deep clone like `as_task()`, so that the internal validation task is no longer shared with the original task.
+* fix: `clbk("mlr3.holdout_task")` no longer adds the time of the holdout prediction to the predict time of the resampling iteration, which inflated `msr("time_predict")`.
 * fix: Callbacks now receive the model in unmarshaled form in the `on_resample_end` stage of `resample()` and `benchmark()`, regardless of `unmarshal`, `store_models`, and the execution mode (#1509).
+* fix: `clbk("mlr3.holdout_task")` now raises an informative error before training if no `task` is set, and `clbk("mlr3.model_extractor")` now raises an informative error if `fun` does not return a named list, as documented.
 * fix: `Measure$obs_loss()` now returns missing values with a warning if the prediction does not contain the predict type required by the measure, like `$score()`, instead of failing inside the loss function.
   The argument `prediction` is now checked.
 * fix: `learner_predict()` now invalidates the cached task hash when subsetting to the predict rows, so `task$hash` is correct inside `.predict()` and `resample()` no longer stores a wrong task hash when a learner reads the hash during prediction (#1503).
@@ -137,6 +215,13 @@
 * fix: `Learner$predict()` with `parallel_predict = TRUE` now keeps the log entries and the predict time recorded by the workers, so `$warnings`, `$errors`, and `$timings` are no longer empty after a parallel prediction, and returns an empty prediction instead of `NULL` for zero row ids.
 * fix: `Learner$encapsulate()` now validates all arguments before changing the learner, so a failed call no longer changes `$hash`, raises an error if the fallback learner does not support the `$predict_type` of the learner instead of failing later during prediction, and rejects a `when` handler together with `method = "none"`.
 * feat: `Task$data()` gains the argument `all_cols` to return all columns of the backend, including the primary key and columns without a column role (#1470).
+* fix: `$missings()` and `$distinct()` of tasks extended with `$rbind()` or `$cbind()` now count the missing values that fill columns or rows which are only present in one of the combined backends.
+  Previously, `task$missings()` reported no missing values for these columns, so learners without the `"missings"` property were trained on missing values.
+  `expect_backend()` now checks that `$missings()` agrees with `$data()`.
+* fix: `auto_convert()` no longer converts character or factor values that cannot be parsed to missing values when converting to `Date` or `POSIXct`.
+  Previously, only a first value that could not be parsed raised an error, so `Task$rbind()` silently stored `NA` for all later values with a different format.
+* fix: `auto_convert()` now converts ordered factors to the levels of the target ordered factor and raises an error if the values contain levels that the target does not have.
+  Previously, the levels were ignored, so `Task$rbind()` with an ordered factor with different levels made `task$data()` emit a warning and return an unordered factor.
 * fix: `auto_convert()` now converts `POSIXct` values to the `Date` in the time zone of the value instead of the date in UTC.
   Previously, e.g. `2020-01-01 00:30:00` in the time zone `Europe/Berlin` was converted to `2019-12-31`.
 * fix: `auto_convert()` now returns a `POSIXct` vector stored as double when converting logical or integer missing values to `POSIXct`, instead of a `POSIXct` vector with logical or integer storage.
