@@ -72,6 +72,25 @@ test_that("Rows return ordered with multiple order cols", {
   expect_true(all(x[, is.unsorted(Petal.Width), by = Petal.Width]$V1 == FALSE))
 })
 
+test_that("$data() returns all backend columns with all_cols", {
+  task = tsk("iris")
+  task$select("Petal.Length")
+  task$cbind(data.table(foo = 1:150))
+  task$col_roles$feature = "Petal.Length"
+
+  x = task$data(rows = 1:3, all_cols = TRUE)
+  expect_data_table(x, nrows = 3L)
+  expect_names(names(x), identical.to = task$backend$colnames)
+  expect_subset(c(task$backend$primary_key, "Sepal.Length", "foo"), names(x))
+
+  task$col_roles$order = "Sepal.Length"
+  x = task$data(ordered = TRUE, all_cols = TRUE)
+  expect_numeric(x$Sepal.Length, sorted = TRUE)
+  expect_names(names(x), identical.to = task$backend$colnames)
+
+  expect_error(task$data(cols = "Petal.Length", all_cols = TRUE), "all_cols", class = "Mlr3ErrorInput")
+})
+
 
 test_that("Task rbind", {
   task = tsk("iris")
@@ -812,6 +831,18 @@ test_that("task hashes during resample", {
   task$internal_valid_task = resampling$test_set(1)
   learner = lrn("classif.debug", validate = "test")
   expect_equal(resampling_task_hashes(task, resampling, learner), task$hash)
+})
+
+test_that("task hashes during resample ignore the internal validation task if the learner does not validate", {
+  task = tsk("iris")
+  task$internal_valid_task = 1:20
+  resampling = rsmp("cv", folds = 2L)$instantiate(task)
+  learner = lrn("classif.debug")
+  rr = resample(task, learner, resampling, store_models = TRUE)
+  expect_equal(
+    resampling_task_hashes(task, resampling, learner),
+    map_chr(rr$learners, function(learner) learner$state$task_hash)
+  )
 })
 
 test_that("integer vector can be passed to internal_valid_task", {

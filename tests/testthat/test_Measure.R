@@ -105,6 +105,15 @@ test_that("check_prerequisites / predict_type", {
   expect_identical(res$classif.auc, NaN)
 })
 
+test_that("check_prerequisites / measure without predict type", {
+  prediction = lrn("classif.rpart")$train(tsk("sonar"))$predict(tsk("sonar"))
+  measure = msr("debug_classif")
+  measure$predict_type = NA_character_
+  expect_no_warning(assert_measure(measure, prediction = prediction))
+  expect_no_warning(prediction$score(measure))
+  expect_no_warning(assert_measure(msr("time_train"), prediction = prediction))
+})
+
 test_that("check_prerequisites / predict_sets", {
   task = tsk("sonar")
   learner = lrn("classif.featureless", predict_sets = "train")
@@ -317,6 +326,29 @@ test_that("measure weights", {
   expect_equal(rr_learner_weights$aggregate(m), c(classif.acc = 5 / 14))
   expect_equal(rr_measure_weights$aggregate(m), c(classif.acc = 5 / 14)) # weighs by number of samples
   expect_equal(m$aggregate(rr_measure_weights), c(classif.acc = 5 / 14))
+})
+
+test_that("macro_weighted uses the predict sets of the measure", {
+  task = tsk("sonar")
+  resampling = rsmp("custom")$instantiate(task, train_sets = list(1:100, 1:150), test_sets = list(101:208, 151:208))
+  rr = resample(task, lrn("classif.rpart", predict_sets = "train"), resampling)
+  m = msr("classif.ce", predict_sets = "train", average = "macro_weighted")
+  scores = rr$score(m)$classif.ce
+  expect_equal(unname(rr$aggregate(m)), weighted.mean(scores, c(100, 150)))
+
+  rr = resample(task, lrn("classif.rpart", predict_sets = c("train", "test")), resampling)
+  scores = rr$score(m)$classif.ce
+  expect_equal(unname(rr$aggregate(m)), weighted.mean(scores, c(100, 150)))
+})
+
+test_that("macro_weighted checks the aggregator", {
+  rr = resample(tsk("sonar"), lrn("classif.rpart"), rsmp("cv", folds = 3))
+  m = msr("classif.ce", average = "macro_weighted", aggregator = max)
+  expect_error(rr$aggregate(m), "must accept the scores")
+
+  m$aggregator = function(x, w) sum(x * w)
+  scores = rr$score(m)
+  expect_equal(unname(rr$aggregate(m)), sum(scores$classif.ce * lengths(map(rr$predictions(), "row_ids"))))
 })
 
 test_that("primary iters are respected", {

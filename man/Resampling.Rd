@@ -57,6 +57,14 @@ These observations either all go together into the training set or together into
 The sampling is performed by the derived \link{Resampling} on the grouping variable.
 Next, the grouping information is replaced with the respective row ids to generate training and test sets.
 The sets can be accessed via \verb{$train_set(i)} and \verb{$test_set(i)}, respectively.
+
+Note that the groups are sampled irrespective of their size.
+Parameters like \code{folds} or \code{ratio} therefore refer to the number of groups and not to the number of observations.
+If the groups differ in size, the training and test sets can differ considerably in their number of observations,
+e.g., the test sets of a cross-validation are balanced in the number of groups but not in the number of
+observations.
+Keep this in mind when aggregating the performance with a macro average,
+as each iteration gets the same weight regardless of the size of its test set.
 }
 
 \section{Duplicated row ids}{
@@ -179,7 +187,8 @@ Is \code{TRUE} if the resampling has been instantiated.}
     \item{\code{hash}}{(\code{character(1)})\cr
 Hash (unique identifier) for this object.
 If the object has not been instantiated yet, \code{NA_character_} is returned.
-The hash is calculated based on the class name, the id, the parameter set, and the instance.}
+The hash is calculated based on the class name, the id, the parameter set, the instance,
+and the groups of the task, if any.}
 
     \item{\code{label}}{(\code{character(1)})\cr
 Label for this object.
@@ -314,6 +323,11 @@ The referenced help package can be opened via method \verb{$help()}.}
 \subsection{\code{Resampling$instantiate()}}{
   Materializes fixed training and test splits for a given task and stores them in \code{r$instance}
 in an arbitrary format.
+
+The instance is not updated if the parameter values are changed afterwards.
+\verb{$iters} is usually derived from the current parameter values,
+while \verb{$train_set()}, \verb{$test_set()}, and \verb{$hash} still refer to the old instance.
+Call \verb{$instantiate()} again after changing the parameter values of an instantiated resampling.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Resampling$instantiate(task)}

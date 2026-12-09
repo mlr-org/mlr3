@@ -112,6 +112,20 @@ test_that("discarding model", {
   expect_equal(map(as.data.table(rr)$learner, "model"), vector("list", 3L))
 })
 
+test_that("discarding model also discards the fallback model", {
+  rr = resample(tsk("iris"), lrn("classif.rpart"), rsmp("holdout"), encapsulate = "evaluate")
+  state = rr$learners[[1L]]$state
+  expect_null(state$model)
+  expect_null(state$fallback_state$model)
+  expect_null(state$fallback_state$train_task)
+  expect_null(state$fallback_state$data_prototype)
+  expect_data_table(state$fallback_state$log)
+  expect_class(state$fallback_state, "learner_state")
+
+  rr = resample(tsk("iris"), lrn("classif.rpart"), rsmp("holdout"), encapsulate = "evaluate", store_models = TRUE)
+  expect_class(rr$learners[[1L]]$state$fallback_state$model, "classif.featureless_model")
+})
+
 test_that("inputs are cloned", {
   expect_different_address(task, get_private(rr)$.data$data$tasks$task[[1]])
   expect_different_address(learner, get_private(rr)$.data$data$learners$learner[[1]])
@@ -198,6 +212,25 @@ test_that("encapsulation", {
   expect_class(rr$learner$fallback, "LearnerClassifFeatureless")
   expect_equal(rr$learner$encapsulation[["train"]], "evaluate")
   expect_equal(rr$learner$encapsulation[["predict"]], "evaluate")
+})
+
+test_that("encapsulation works for learners inheriting directly from Learner", {
+  LearnerGeneric = R6Class(
+    "LearnerGeneric",
+    inherit = Learner,
+    private = list(.train = function(task) stop("train failed"))
+  )
+  learner = LearnerGeneric$new(
+    "generic",
+    task_type = "classif",
+    feature_types = "numeric",
+    predict_types = "response",
+    properties = "multiclass"
+  )
+
+  rr = resample(tsk("iris"), learner, rsmp("holdout"), encapsulate = "evaluate")
+  expect_data_table(rr$errors, nrows = 1L)
+  expect_class(rr$learner$fallback, "LearnerClassifFeatureless")
 })
 
 test_that("encapsulation keeps configured fallback", {
