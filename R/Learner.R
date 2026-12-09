@@ -485,7 +485,7 @@ Learner = R6Class(
         task = self$state$train_task$clone()
       } else {
         task = assert_task(as_task(task, clone = TRUE))
-        assert_learnable(task, self)
+        assert_predictable(task, self)
         task = task_rm_backend(task)
       }
 

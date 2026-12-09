@@ -597,6 +597,7 @@ test_that("validate is not checked during predict", {
   task = tsk("iris")
   task$internal_valid_task = 1:10
   expect_prediction(learner$predict(task))
+  expect_prediction(learner$predict_newdata(iris[1:5, ], task = task))
   expect_error(learner$train(task), "cannot be set to 'test'", class = "Mlr3ErrorConfig")
 })
 

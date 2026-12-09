@@ -34,7 +34,7 @@
   The fallback learner now uses the `$quantiles` and `$quantile_response` of the learner when it is trained and when it predicts, so quantiles set or changed after `$encapsulate()` are respected.
 * fix: `lrn("classif.debug")` now continues from the stored model when hotstarting and only updates `iter`.
   Previously, the model was rebuilt without the fields written by `check_pid`, `count_marshaling`, and `save_tasks`, and the response was drawn again without the weights.
-* fix: `Learner$predict()` no longer raises an error about the `validate` field of the learner if the task to predict on has an internal validation task.
+* fix: `Learner$predict()` and `Learner$predict_newdata()` no longer raise an error about the `validate` field of the learner if the task to predict on has an internal validation task.
   The setting only concerns training.
 * fix: `as_task_unsupervised()` now converts supervised tasks to a `TaskUnsupervised` instead of returning them unchanged.
   `convert_task()` now supports `new_type = "unsupervised"` and no longer warns when converting an unsupervised task.
