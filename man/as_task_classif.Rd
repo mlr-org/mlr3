@@ -7,6 +7,7 @@
 \alias{as_task_classif.matrix}
 \alias{as_task_classif.DataBackend}
 \alias{as_task_classif.TaskRegr}
+\alias{as_task_classif.TaskUnsupervised}
 \alias{as_task_classif.formula}
 \title{Convert to a Classification Task}
 \usage{
@@ -48,6 +49,8 @@ as_task_classif(x, ...)
   ...
 )
 
+\method{as_task_classif}{TaskUnsupervised}(x, target, drop_levels = TRUE, ...)
+
 \method{as_task_classif}{formula}(
   x,
   data,
@@ -85,7 +88,8 @@ If \code{FALSE} (default), the original target is added as a feature.
 Otherwise the original target is dropped.}
 
 \item{drop_levels}{(\code{logical(1)})\cr
-If \code{TRUE} (default), unused levels of the new target variable are dropped.}
+If \code{TRUE} (default), unused levels of the new target variable are dropped.
+The levels of all other columns are taken from \code{intask}.}
 
 \item{data}{(\code{data.frame()})\cr
 Data frame containing all columns referenced in formula \code{x}.}
@@ -98,12 +102,18 @@ Convert object to a \link{TaskClassif}.
 This is a S3 generic. mlr3 ships with methods for the following objects:
 \enumerate{
 \item \link{TaskClassif}: returns the object as-is, possibly cloned.
+Use \code{\link[=convert_task]{convert_task()}} to change the target.
 \item \code{\link{formula}}, \code{\link[=data.frame]{data.frame()}}, \code{\link[=matrix]{matrix()}}, and \link{DataBackend}: provides an alternative to the
 constructor of \link{TaskClassif}.
 \item \link{TaskRegr}: Calls \code{\link[=convert_task]{convert_task()}}.
 }
 
 Note that the target column will be converted to a \code{factor()}, if possible.
+
+The methods for \code{\link{formula}}, \code{\link[=data.frame]{data.frame()}}, and \code{\link[=matrix]{matrix()}} raise an error if the target column contains missing values.
+The method for \link{DataBackend} does not check the target column for missing values.
+Some backends load their data only on access, e.g. by downloading it in \CRANpkg{mlr3torch},
+and constructing a task should not trigger this.
 }
 \examples{
 as_task_classif(palmerpenguins::penguins, target = "species")

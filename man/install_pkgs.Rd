@@ -4,6 +4,7 @@
 \alias{install_pkgs}
 \alias{extract_pkgs}
 \alias{extract_pkgs.character}
+\alias{extract_pkgs.default}
 \alias{extract_pkgs.R6}
 \alias{extract_pkgs.list}
 \alias{extract_pkgs.ResampleResult}
@@ -15,6 +16,8 @@ install_pkgs(x, ...)
 extract_pkgs(x)
 
 \method{extract_pkgs}{character}(x)
+
+\method{extract_pkgs}{default}(x)
 
 \method{extract_pkgs}{R6}(x)
 
@@ -29,13 +32,12 @@ extract_pkgs(x)
 Object with package information (or a list of such objects).}
 
 \item{...}{(any)\cr
-Additional arguments passed down to \code{\link[remotes:install_cran]{remotes::install_cran()}} or
-\code{\link[remotes:install_github]{remotes::install_github()}}.
-Arguments \code{force} and \code{upgrade} are often important in this context.}
+Additional arguments passed down to \code{\link[pak:pkg_install]{pak::pkg_install()}}.
+Arguments \code{lib}, \code{upgrade}, and \code{ask} are often important in this context.}
 }
 \value{
 \code{extract_pkgs()} returns a \code{character()} of package strings,
-\code{install_pkgs()} returns the names of extracted packages invisibly.
+\code{install_pkgs()} returns the names of the packages passed to \CRANpkg{pak} invisibly.
 }
 \description{
 \code{extract_pkgs()} extracts required package from various objects, including
@@ -47,10 +49,15 @@ If applied on a list, the function is called recursively on all elements.
 installation of extracted packages.
 }
 \details{
-If a package contains a forward slash ('/'), it is assumed to be a package hosted
-on GitHub in \code{"<user>/<repo>"} format, and the string will be passed to
-\code{\link[remotes:install_github]{remotes::install_github()}}.
-Otherwise, the package name will be passed to \code{\link[remotes:install_cran]{remotes::install_cran()}}.
+The packages are installed with \code{\link[pak:pkg_install]{pak::pkg_install()}}, so every package reference understood by \CRANpkg{pak} can be
+used.
+A plain package name is installed from CRAN.
+A reference with a forward slash ('/') is a repository on GitHub in the format \code{"<user>/<repo>"},
+optionally followed by a branch, tag, or commit (\code{"<user>/<repo>@<ref>"}) or a pull request (\code{"<user>/<repo>#<number>"}).
+If a package is given both by its name and as a repository, the repository is installed.
+
+\CRANpkg{mlr3} itself is never installed or updated, unless it is requested with an explicit reference,
+e.g. \code{"mlr-org/mlr3@main"}.
 }
 \examples{
 extract_pkgs(lrns(c("regr.rpart", "regr.featureless")))
