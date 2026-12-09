@@ -117,6 +117,21 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
 
   if (mode == "train") {
     learner$state = list()
+  } else {
+    # only the model of the start learner is continued, everything derived from its own training and prediction
+    # (timings, validation scores, fallback state, task copies) must not leak into the new state
+    learner$state = remove_named(
+      learner$state,
+      c(
+        "predict_time",
+        "internal_valid_scores",
+        "best_valid_scores",
+        "internal_valid_task_hash",
+        "fallback_state",
+        "train_task",
+        "data_prototype"
+      )
+    )
   }
 
   lg$debug(
@@ -221,8 +236,17 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
 
     fb = assert_learner(as_learner(fb))
     require_namespaces(fb$packages)
-    fb$train(task)
-    learner$state$fallback_state = fb$state
+    fit_fallback = function(fb) {
+      fb$train(task)
+      fb$state
+    }
+    # a fallback that does not support the predict type of the learner is trained as configured,
+    # so that it only errs if it is needed for predictions
+    learner$state$fallback_state = if (learner$predict_type %in% fb$predict_types) {
+      with_fallback_config(learner, fit_fallback)
+    } else {
+      fit_fallback(fb)
+    }
 
     lg$debug("Fitted fallback learner '%s'", fb$id, learner = fb$clone())
   }
@@ -231,6 +255,46 @@ learner_train = function(learner, task, train_row_ids = NULL, test_row_ids = NUL
     learner = learner,
     internal_valid_task_ids = if (!is.null(validate)) task$internal_valid_task$row_ids
   )
+}
+
+# Calls `fun` with the fallback configured like the learner, i.e. with the same predict type and,
+# for quantile predictions, the same quantiles.
+# The configuration of the fallback is restored afterwards, because the fallback hash is part of the learner hash.
+# The fallback is not cloned, as cloning is too expensive for `$predict_newdata_fast()`.
+with_fallback_config = function(learner, fun) {
+  fb = learner$fallback
+  predict_type = fb$predict_type
+  if (!identical(predict_type, learner$predict_type)) {
+    on.exit({
+      fb$predict_type = predict_type
+    }, add = TRUE)
+    fb$predict_type = learner$predict_type
+  }
+
+  # wrappers that do not expose the quantiles of the learner they wrap leave the quantiles of the fallback as they are
+  if (learner$predict_type == "quantiles" && !is.null(learner$quantiles) && inherits(fb, "LearnerRegr")) {
+    # the private fields are set directly, because the active bindings change the quantiles and the response jointly
+    fb_private = get_private(fb)
+    quantiles = fb_private$.quantiles
+    quantile_response = fb_private$.quantile_response
+    on.exit({
+      fb_private$.quantiles = quantiles
+      fb_private$.quantile_response = quantile_response
+    }, add = TRUE)
+    fb_private$.quantiles = learner$quantiles
+    fb_private$.quantile_response = learner$quantile_response
+  }
+
+  fun(fb)
+}
+
+# The trained fallback model lives in the state of the main learner, not on the fallback object itself
+# (e.g. after resample() / benchmark()), so the state is restored before calling `fun` with the fallback.
+with_fallback = function(learner, fun) {
+  with_fallback_config(learner, function(fb) {
+    fb$state = learner$state$fallback_state
+    fun(fb)
+  })
 }
 
 learner_predict = function(learner, task, row_ids = NULL) {
@@ -370,10 +434,9 @@ learner_predict = function(learner, task, row_ids = NULL) {
   fb = learner$fallback
   if (!is.null(fb)) {
     predict_fb = function(row_ids) {
-      fb = assert_learner(as_learner(fb))
-      fb$predict_type = learner$predict_type
-      fb$state = learner$state$fallback_state
-      as_prediction_data(fb$predict(task, row_ids), task, row_ids, check = TRUE, train_task = learner$state$train_task)
+      with_fallback(learner, function(fb) {
+        as_prediction_data(fb$predict(task, row_ids), task, row_ids, check = TRUE, train_task = learner$state$train_task)
+      })
     }
 
     if (is.null(pdata)) {
@@ -413,6 +476,19 @@ learner_predict = function(learner, task, row_ids = NULL) {
   return(pdata)
 }
 
+
+# predicts one chunk of row ids in a parallel prediction and returns the prediction data together with
+# the log entries and the predict time recorded on the worker's copy of the learner
+learner_predict_chunk = function(row_ids, learner, task) {
+  n_log = nrow(learner$state$log) %??% 0L
+  pdata = learner_predict(learner, task, row_ids)
+  log = learner$state$log
+  list(
+    pdata = pdata,
+    log = log[seq_len(nrow(log) - n_log) + n_log],
+    predict_time = learner$state$predict_time
+  )
+}
 
 workhorse = function(
   iteration,
@@ -504,7 +580,9 @@ workhorse = function(
 
   # train model
   # use `learner` reference instead of `ctx$learner` to avoid going through the active binding
-  ctx$learner = learner = ctx$learner$clone()
+  # the binding is read-only for callbacks, so the learner is written to the private field
+  ctx_private = get_private(ctx)
+  ctx_private$.learner = learner = ctx$learner$clone()
   if (length(param_values)) {
     learner$param_set$values = list()
     learner$param_set$set_values(.values = param_values)
@@ -518,7 +596,7 @@ workhorse = function(
   call_back("on_resample_before_train", callbacks, ctx)
 
   train_result = learner_train(learner, task, sets[["train"]], test_set, mode = mode)
-  ctx$learner = learner = train_result$learner
+  ctx_private$.learner = learner = train_result$learner
 
   # process the model so it can be used for prediction (e.g. marshal for callr prediction), but also
   # keep a copy of the model in current form in case this is the format that we want to send back to the main process
@@ -572,6 +650,13 @@ workhorse = function(
   if (!store_models) {
     lg$debug("Erasing stored model for learner '%s'", learner$id)
     learner$state$model = NULL
+    # the fallback model is of no use without the model, and its state holds a copy of the training task
+    if (!is.null(learner$state$fallback_state)) {
+      learner$state$fallback_state = set_class(
+        remove_named(learner$state$fallback_state, c("model", "train_task", "data_prototype")),
+        c("learner_state", "list")
+      )
+    }
   }
 
   learner_state = set_class(learner$state, c("learner_state", "list"))

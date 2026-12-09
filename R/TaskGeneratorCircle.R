@@ -48,6 +48,8 @@ TaskGeneratorCircle = R6Class(
     #' @param ... (any)\cr
     #'   Additional arguments passed to [plot()].
     plot = function(n = 200L, pch = 19L, ...) {
+      n = assert_count(n, positive = TRUE, coerce = TRUE)
+      require_namespaces(self$packages)
       plot(private$.generate_obj(n), pch = pch, ...)
     }
   ),
@@ -59,7 +61,7 @@ TaskGeneratorCircle = R6Class(
 
     .generate = function(n) {
       obj = private$.generate_obj(n)
-      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj), target = "y")
+      TaskClassif$new(sprintf("%s_%i", self$id, n), convert_mlbench(obj, 2L), target = "y")
     }
   )
 )

@@ -112,11 +112,18 @@ TaskClassif = R6Class(
     #' Updates the cache of stored factor levels, removing all levels not present in the current set of active rows.
     #' `cols` defaults to all columns with storage type "factor" or "ordered".
     #' Also updates the task property `"twoclass"`/`"multiclass"`.
+    #' Raises an error and leaves the task unchanged if fewer than two levels of the target would remain.
     #'
     #' @return Modified `self`.
     droplevels = function(cols = NULL) {
+      col_info = copy(private$.col_info)
+      hash = private$.hash
       super$droplevels(cols)
-      update_classif_property(self, private)
+      tryCatch(update_classif_property(self, private), error = function(e) {
+        private$.col_info = col_info
+        private$.hash = hash
+        stop(e)
+      })
       invisible(self)
     }
   ),
@@ -148,9 +155,12 @@ TaskClassif = R6Class(
       negative = setdiff(lvls, rhs)
       self$extra_args$positive = positive
       lvls = c(positive, negative)
-      ii = self$col_info[list(self$target_names), on = "id", which = TRUE]
-      set(self$col_info, i = ii, j = "levels", value = list(lvls))
-      set(self$col_info, i = ii, j = "fix_factor_levels", value = TRUE)
+      private$.hash = NULL
+      ci = copy(private$.col_info)
+      ii = ci[list(self$target_names), on = "id", which = TRUE]
+      set(ci, i = ii, j = "levels", value = list(lvls))
+      set(ci, i = ii, j = "fix_factor_levels", value = TRUE)
+      private$.col_info = ci
 
       lvls
     },

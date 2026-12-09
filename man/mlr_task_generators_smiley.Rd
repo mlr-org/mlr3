@@ -19,8 +19,8 @@ tgen("smiley")
 \section{Parameters}{
 \tabular{llll}{
    Id \tab Type \tab Default \tab Range \cr
-   sd1 \tab numeric \tab - \tab \eqn{[0, \infty)}{[0, Inf)} \cr
-   sd2 \tab numeric \tab - \tab \eqn{[0, \infty)}{[0, Inf)} \cr
+   sd1 \tab numeric \tab 0.1 \tab \eqn{[0, \infty)}{[0, Inf)} \cr
+   sd2 \tab numeric \tab 0.05 \tab \eqn{[0, \infty)}{[0, Inf)} \cr
 }
 }
 

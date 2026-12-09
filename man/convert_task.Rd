@@ -18,7 +18,8 @@ A \link{Task} to be converted.}
 
 \item{target}{(\code{character(1)})\cr
 New target to be set, must be a column in the \code{intask} data.
-If \code{NULL}, no new target is set, and task is converted as-is.}
+If \code{NULL}, no new target is set, and task is converted as-is.
+Ignored if the new task type has no target, e.g. \code{"unsupervised"}.}
 
 \item{new_type}{(\code{character(1)})\cr
 The new task type. Must be in \code{\link[=mlr_reflections]{mlr_reflections$task_types}}].
@@ -29,7 +30,8 @@ If \code{FALSE} (default), the original target is added as a feature.
 Otherwise the original target is dropped.}
 
 \item{drop_levels}{(\code{logical(1)})\cr
-If \code{TRUE} (default), unused levels of the new target variable are dropped.}
+If \code{TRUE} (default), unused levels of the new target variable are dropped.
+The levels of all other columns are taken from \code{intask}.}
 }
 \value{
 \link{Task} of requested type.

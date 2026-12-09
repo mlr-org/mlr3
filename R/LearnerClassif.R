@@ -110,6 +110,8 @@ LearnerClassif = R6Class(
       meta_task = self$state$train_task %??% task
       feature_names = meta_task$feature_names
       class_names = meta_task$class_names
+      # derived from the class names, as each read of `$positive` and `$negative` looks up the class names again
+      binary = length(class_names) == 2L
 
       # add data and most common used meta data
       fake_task = list(
@@ -117,8 +119,8 @@ LearnerClassif = R6Class(
         data = function(...) newdata[, feature_names, with = FALSE],
         class_names = class_names,
         # binary learners use positive and negative to name and order the probability columns
-        positive = meta_task$positive,
-        negative = meta_task$negative,
+        positive = if (binary) class_names[1L] else NA_character_,
+        negative = if (binary) class_names[2L] else NA_character_,
         # learners branch on the task type, other properties (e.g. offset) are not supported here
         properties = intersect(meta_task$properties, c("twoclass", "multiclass")),
         feature_names = feature_names,
@@ -127,13 +129,7 @@ LearnerClassif = R6Class(
 
       # train failed, use fallback
       if (is.null(self$model) && !is.null(self$state$fallback_state$model)) {
-        # the trained fallback model lives in the main learner's state, not on the fallback object itself
-        # (e.g. after resample() / benchmark()), and its predict type is only synced in the predict path,
-        # so restore both before predicting (see learner_predict() in worker.R)
-        fb = self$fallback
-        fb$predict_type = self$predict_type
-        fb$state = self$state$fallback_state
-        return(fb$predict_newdata_fast(newdata, task))
+        return(with_fallback(self, function(fb) fb$predict_newdata_fast(newdata, task)))
       }
       pred = get_private(self)$.predict(fake_task)
 
@@ -149,13 +145,12 @@ LearnerClassif = R6Class(
 
       miss_ids = which(miss)
       if (length(miss_ids) && !is.null(self$state$fallback_state$model)) {
-        fb = self$fallback
-        fb$predict_type = self$predict_type
-        fb$state = self$state$fallback_state
-        pred_miss = fb$predict_newdata_fast(newdata[miss_ids, ], task)
+        pred_miss = with_fallback(self, function(fb) fb$predict_newdata_fast(newdata[miss_ids, ], task))
 
         if (!is.null(pred$response)) {
-          pred$response[miss_ids] = pred_miss$response
+          # learners return either character or factor responses; assigning a factor into a character vector
+          # would insert the integer codes, so impute by label
+          pred$response[miss_ids] = as.character(pred_miss$response)
         }
 
         if (!is.null(pred$prob)) {

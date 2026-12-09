@@ -99,6 +99,17 @@ test_that("class property is updated", {
 })
 
 
+test_that("failed droplevels leaves the task unchanged", {
+  task = tsk("iris")$filter(1:50)
+  hash = task$hash
+  expect_error(task$droplevels(), "at least two levels", class = "Mlr3ErrorInput")
+  expect_identical(task$class_names, c("setosa", "versicolor", "virginica"))
+  expect_subset("multiclass", task$properties)
+  expect_identical(task$hash, hash)
+  expect_output(print(task), "setosa")
+  expect_task(task)
+})
+
 test_that("droplevels keeps level order", {
   task = tsk("iris")
   my_order = c("virginica", "setosa", "versicolor")
@@ -178,4 +189,7 @@ test_that("offset column role works with multiclass tasks", {
   expect_subset("offset", task$properties)
   expect_data_table(task$offset, nrows = task$nrow, ncols = 3)
   expect_subset(c("row_id", "offset_1", "offset_2"), names(task$offset))
+
+  task$cbind(data.table(o3 = runif(task$nrow)))
+  expect_error(task$set_col_roles(c("offset_1", "o3"), "offset"), class = "Mlr3ErrorInput")
 })
