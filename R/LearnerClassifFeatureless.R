@@ -24,6 +24,7 @@
 #'     For weighted data, sample weights are used to weight the class labels.
 #'   }
 #' }
+#' If all weights are 0, methods `mode` and `weighted.sample` behave like method `sample` and a warning is raised.
 #'
 #' @templateVar id classif.featureless
 #' @template learner
@@ -89,7 +90,8 @@ LearnerClassifFeatureless = R6Class(
       # classes that are not observed get a weight of 0
       tab = map_dbl(split(weights, truth), sum)
       if (sum(tab) == 0) {
-        error_learner_train("Learner '%s' cannot be trained on task '%s': all weights are 0", self$id, task$id)
+        warning_input("All weights of task '%s' are 0, learner '%s' predicts all classes uniformly", task$id, self$id)
+        tab[] = 1
       }
       set_class(list(tab = tab, features = task$feature_names), "classif.featureless_model")
     },
