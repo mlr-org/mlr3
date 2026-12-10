@@ -134,6 +134,21 @@ test_that("class property follows target and level changes", {
   expect_identical(task$properties, c("twoclass", "weights_learner"))
 })
 
+test_that("tasks with the same target have the same hash, however the target was set", {
+  data = data.table(
+    y2 = factor(rep(c("a", "b"), 10)),
+    y4 = factor(rep(c("u", "v", "w", "x"), 5)),
+    x = 1:20
+  )
+  task_direct = as_task_classif(data, target = "y4", id = "task")
+  task_direct$col_roles$feature = "x"
+  task_changed = as_task_classif(data, target = "y2", id = "task")
+  task_changed$col_roles$target = "y4"
+  task_changed$col_roles$feature = "x"
+
+  expect_identical(task_changed$hash, task_direct$hash)
+})
+
 test_that("failed droplevels leaves the task unchanged", {
   task = tsk("iris")$filter(1:50)
   hash = task$hash

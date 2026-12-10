@@ -141,8 +141,7 @@ TaskClassif = R6Class(
     #' The properties `"twoclass"` and `"multiclass"` are calculated from the number of levels of the target column.
     properties = function(rhs) {
       assert_ro_binding(rhs)
-      class_property = if (length(self$class_names) == 2L) "twoclass" else "multiclass"
-      c(class_property, setdiff(super$properties, c("twoclass", "multiclass")))
+      c(classif_property(self), setdiff(super$properties, c("twoclass", "multiclass")))
     },
 
     #' @field positive (`character(1)`)\cr
@@ -216,6 +215,11 @@ update_classif_property = function(self, private) {
     error_input("Target column '%s' must have at least two levels", tn)
   }
 
-  private$.properties = setdiff(private$.properties, c("twoclass", "multiclass"))
-  private$.properties = union(private$.properties, if (nlvls == 2L) "twoclass" else "multiclass")
+  private$.properties = c(setdiff(private$.properties, c("twoclass", "multiclass")), classif_property(self))
+}
+
+# "twoclass" or "multiclass", derived from the current levels of the target.
+# The value stored in `private$.properties` is only updated by the constructor and `$droplevels()`.
+classif_property = function(task) {
+  if (length(task$class_names) == 2L) "twoclass" else "multiclass"
 }

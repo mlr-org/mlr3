@@ -41,6 +41,12 @@ task_hash = function(task, use_ids, test_ids = NULL, ignore_internal_valid_task 
     task$internal_valid_task$hash
   }
 
+  # the stored class property can be outdated after the target or its levels changed
+  properties = get_private(task)$.properties
+  if (inherits(task, "TaskClassif")) {
+    properties = c(setdiff(properties, c("twoclass", "multiclass")), classif_property(task))
+  }
+
   calculate_hash(
     class(task),
     task$id,
@@ -48,7 +54,7 @@ task_hash = function(task, use_ids, test_ids = NULL, ignore_internal_valid_task 
     task$col_info,
     use_ids,
     task$col_roles,
-    get_private(task)$.properties,
+    properties,
     task$extra_args,
     internal_valid_task_hash,
     task$characteristics
