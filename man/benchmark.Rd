@@ -60,7 +60,10 @@ Determines if learner(s) are hot started with trained models in
 Select the input objects to be cloned before proceeding by
 providing a set with possible values \code{"task"}, \code{"learner"} and
 \code{"resampling"} for \link{Task}, \link{Learner} and \link{Resampling}, respectively.
-Per default, all input objects are cloned.}
+Per default, all input objects are cloned.
+Objects that are not cloned are used by reference and may be modified.
+For example, \code{\link[=resample]{resample()}} may remove the state and the hotstart stack of the learner,
+and \code{\link[=benchmark]{benchmark()}} writes the \code{param_values} of the design into the parameter set of the learner.}
 
 \item{unmarshal}{\code{\link{Learner}}\cr
 Whether to unmarshal learners that were marshaled during the execution.
