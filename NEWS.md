@@ -150,6 +150,8 @@
 * fix: `msr("internal_valid_score")` and `msr("best_valid_score")` now return `NA`, as documented, if the learner reports no validation scores or reports them as a named vector that does not contain the selected score, instead of failing with "subscript out of bounds".
   A validation score that is not a single number now raises an informative error.
 * fix: `PredictionRegr` now checks that the quantiles matrix is numeric, that its `probs` attribute matches the number of columns and is unique, and that the quantile response is one of the predicted quantiles.
+* fix: `ResampleResult$learners` is now ordered by resampling iteration also when the hyperparameter values of the learners differ between iterations, e.g., for results created with `as_result_data()`.
+  Previously, the learners were ordered by their hash and no longer matched the predictions.
 * fix: `msr("regr.pinball")` and `msr("regr.rqr")` now match `alpha` to the predicted quantiles with a numerical tolerance, so that quantiles created with `seq()`, e.g. `seq(0.1, 0.9, by = 0.1)`, can be scored.
   Both measures now raise an informative error that lists the predicted quantiles if `alpha` is not among them.
 * fix: `msr("selected_features")` now uses the supplied learner's feature extraction, supporting ensembles and respecting wrapper feature imputation (#1604). Wrappers that report support for selected features but cannot extract them now raise their extraction error instead of returning `NA`.
