@@ -82,17 +82,17 @@ bmr
 #>   5    iris classif.featureless       holdout     1        0      0
 #>   6    iris       classif.rpart       holdout     1        0      0
 bmr$uhashes
-#> [1] "58680699-1b94-4e24-96da-911a41407051"
-#> [2] "5f829da8-9c37-4346-a22b-1f5c02f999cd"
-#> [3] "1ae79bd2-112b-4004-ad2e-8637ffb488f2"
-#> [4] "ba127a89-8b60-47dd-8610-9bf2ba0f315a"
-#> [5] "82790008-a387-48b2-95c6-94f14cb349a7"
-#> [6] "6c8e5432-549c-49fd-8884-fe23243b0bda"
+#> [1] "1f81e54f-1325-4f3e-834a-46560a35f05d"
+#> [2] "e729c1f9-1597-4fb0-bc2b-c2da5c8d1551"
+#> [3] "7ae833e3-53f5-49b0-b1cc-094d13d4471a"
+#> [4] "e64ceb97-ed8a-4583-80c3-3091aac4ac79"
+#> [5] "e545ee8b-b182-4d2b-8df0-4f26606eaf57"
+#> [6] "72611efe-f7dc-4bbe-8eb0-14e00fed0add"
 uhash(bmr, learner_id = "classif.debug", task_id = "sonar", resampling_id = "holdout")
-#> [1] "58680699-1b94-4e24-96da-911a41407051"
+#> [1] "1f81e54f-1325-4f3e-834a-46560a35f05d"
 uhashes(bmr, learner_ids = c("classif.debug", "classif.featureless"))
-#> [1] "58680699-1b94-4e24-96da-911a41407051"
-#> [2] "5f829da8-9c37-4346-a22b-1f5c02f999cd"
-#> [3] "ba127a89-8b60-47dd-8610-9bf2ba0f315a"
-#> [4] "82790008-a387-48b2-95c6-94f14cb349a7"
+#> [1] "1f81e54f-1325-4f3e-834a-46560a35f05d"
+#> [2] "e729c1f9-1597-4fb0-bc2b-c2da5c8d1551"
+#> [3] "e64ceb97-ed8a-4583-80c3-3091aac4ac79"
+#> [4] "e545ee8b-b182-4d2b-8df0-4f26606eaf57"
 ```
