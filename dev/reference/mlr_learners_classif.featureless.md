@@ -18,7 +18,8 @@ prediction:
 
   Randomly predict a label uniformly. Probabilities correspond to a
   uniform distribution of class labels, i.e. 1 divided by the number of
-  classes. Weights are ignored, if present.
+  classes. This includes classes that are not observed in the training
+  set. Weights are ignored, if present.
 
 - weighted.sample::
 

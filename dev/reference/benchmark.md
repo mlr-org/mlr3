@@ -259,12 +259,12 @@ bmr = benchmark(design)
 head(as.data.table(bmr))
 #>                                   uhash                   task
 #>                                  <char>                 <list>
-#> 1: 4a55a403-6991-4468-864c-44e873b9a3c9 <TaskClassif:penguins>
-#> 2: 4a55a403-6991-4468-864c-44e873b9a3c9 <TaskClassif:penguins>
-#> 3: 4a55a403-6991-4468-864c-44e873b9a3c9 <TaskClassif:penguins>
-#> 4: a37014ee-e845-4d67-9887-edee12a47551 <TaskClassif:penguins>
-#> 5: a37014ee-e845-4d67-9887-edee12a47551 <TaskClassif:penguins>
-#> 6: a37014ee-e845-4d67-9887-edee12a47551 <TaskClassif:penguins>
+#> 1: cd40850a-9702-489b-9e27-f9d11b35b72a <TaskClassif:penguins>
+#> 2: cd40850a-9702-489b-9e27-f9d11b35b72a <TaskClassif:penguins>
+#> 3: cd40850a-9702-489b-9e27-f9d11b35b72a <TaskClassif:penguins>
+#> 4: 20033a2d-cac4-4c51-8851-57ab3cd7b941 <TaskClassif:penguins>
+#> 5: 20033a2d-cac4-4c51-8851-57ab3cd7b941 <TaskClassif:penguins>
+#> 6: 20033a2d-cac4-4c51-8851-57ab3cd7b941 <TaskClassif:penguins>
 #>                                            learner     resampling iteration
 #>                                             <list>         <list>     <int>
 #> 1: <LearnerClassifFeatureless:classif.featureless> <ResamplingCV>         1

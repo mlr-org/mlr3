@@ -186,6 +186,11 @@
   returns the number of resampling iterations with at least one warning
   or error, as documented, instead of the total number of warnings or
   errors.
+- fix: `lrn("classif.featureless")` with `method = "sample"` now
+  predicts uniformly over all classes of the task, as documented,
+  instead of only the classes observed in the training set. Training on
+  a task whose weights are all 0 now raises an error instead of
+  predicting `NaN` probabilities.
 - fix:
   [`as_task_classif()`](https://mlr3.mlr-org.com/dev/reference/as_task_classif.md)
   and
