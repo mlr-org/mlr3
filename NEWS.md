@@ -109,6 +109,8 @@
   On stratified tasks, where single folds may stay empty, `$test_set()` now returns an empty set.
 * fix: `Learner$predict()` on a `TaskUnsupervised` now returns the predicted classes of a classification learner instead of only missing values, and no longer errors with predict type `"prob"`.
 * fix: `as.data.table()` for a `ResampleResult` now respects the documented arguments `reassemble_learners` and `convert_predictions`, which were silently ignored.
+* fix: `Measure$aggregate()` with `average = "micro"` now returns `NaN` with a warning if no predictions are stored for the predict sets of the measure, like `average = "macro"`, instead of failing with an assertion on the prediction.
+  Measures that require the model or the train set of each iteration now raise an informative error when micro-averaged, and the result is named with the id of the measure.
 * fix: `Learner$phash` now includes `$predict_sets`, so the partial hashes of all learners change.
   Previously, combining benchmark results of learners that differed only in their predict sets kept only the first learner, so `BenchmarkResult$score()` returned a learner with the wrong predict sets and omitted the prediction columns of the other predict sets.
 * fix: `rsmp("subsampling")` now returns all observations as test set if the training set is empty, e.g. for `ratio = 0` or if `ratio` times the number of observations rounds to zero.
