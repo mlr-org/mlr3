@@ -60,11 +60,30 @@ test_that("classif.featureless handles classes missing in the training set", {
   expect_subset(as.character(learner$predict(task)$response), c("setosa", "versicolor"))
 })
 
-test_that("classif.featureless raises an error if all weights are 0", {
+test_that("classif.featureless predicts uniformly if all weights are 0", {
   data = data.table(y = factor(rep(c("a", "b"), each = 5L)), x = 1, w = 0)
   task = as_task_classif(data, target = "y")
   task$set_col_roles("w", roles = "weights_learner")
-  expect_error(lrn("classif.featureless")$train(task), "all weights", class = "Mlr3ErrorLearnerTrain")
+
+  for (method in c("mode", "sample", "weighted.sample")) {
+    learner = lrn("classif.featureless", method = method, predict_type = "prob")
+    expect_warning(learner$train(task), "All weights", class = "Mlr3WarningInput")
+    expect_equal(learner$model$tab, c(a = 1, b = 1))
+    p = learner$predict(task)
+    expect_prediction(p)
+    expect_false(anyNA(p$prob))
+    if (method != "weighted.sample") expect_equal(unname(p$prob[1L, ]), c(0.5, 0.5))
+  }
+})
+
+test_that("classif.featureless fallback works if all weights are 0", {
+  data = data.table(y = factor(rep(c("a", "b"), each = 5L)), x = 1, w = 0)
+  task = as_task_classif(data, target = "y")
+  task$set_col_roles("w", roles = "weights_learner")
+  learner = lrn("classif.debug", error_train = 1)
+  learner$encapsulate("evaluate", lrn("classif.featureless"))
+  rr = suppressWarnings(resample(task, learner, rsmp("holdout")))
+  expect_subset(as.character(rr$prediction()$response), c("a", "b"))
 })
 
 test_that("classif.featureless works on featureless task", {

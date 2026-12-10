@@ -68,7 +68,7 @@
   `as_task_classif()` and `as_task_regr()` gained methods for `TaskUnsupervised`.
 * fix: `BenchmarkResult$aggregate()` with `conditions = TRUE` now returns the number of resampling iterations with at least one warning or error, as documented, instead of the total number of warnings or errors.
 * fix: `lrn("classif.featureless")` with `method = "sample"` now predicts uniformly over all classes of the task, as documented, instead of only the classes observed in the training set.
-  Training on a task whose weights are all 0 now raises an error instead of predicting `NaN` probabilities.
+  If all weights are 0, methods `mode` and `weighted.sample` now predict uniformly over all classes and raise a warning, instead of predicting `NaN` probabilities or failing with "too few positive probabilities".
 * fix: `as_task_classif()` and `as_task_regr()` now raise an error for unknown arguments if called with a `data.frame`, `matrix`, or `formula`.
   Previously, misspelled arguments like `positve` were silently ignored.
 * fix: `resample()` and `benchmark()` with `allow_hotstart = TRUE` now find the hotstart learners if the task has an internal validation task and the learner does not validate.

@@ -25,6 +25,7 @@ For consistency, probabilities are 1 for the sampled label and 0 for all other l
 For weighted data, sample weights are used to weight the class labels.
 }
 }
+If all weights are 0, methods \code{mode} and \code{weighted.sample} behave like method \code{sample} and a warning is raised.
 }
 \section{Dictionary}{
 
