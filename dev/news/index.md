@@ -430,6 +430,12 @@
   that its `probs` attribute matches the number of columns and is
   unique, and that the quantile response is one of the predicted
   quantiles.
+- fix: `ResampleResult$learners` is now ordered by resampling iteration
+  also when the hyperparameter values of the learners differ between
+  iterations, e.g., for results created with
+  [`as_result_data()`](https://mlr3.mlr-org.com/dev/reference/as_result_data.md).
+  Previously, the learners were ordered by their hash and no longer
+  matched the predictions.
 - fix: `msr("regr.pinball")` and `msr("regr.rqr")` now match `alpha` to
   the predicted quantiles with a numerical tolerance, so that quantiles
   created with [`seq()`](https://rdrr.io/r/base/seq.html),

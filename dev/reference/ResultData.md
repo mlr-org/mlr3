@@ -266,7 +266,8 @@ Returns a table of included
 [`data.table()`](https://rdrr.io/pkg/data.table/man/data.table.html)
 with columns `"learner_hash"`
 ([`character()`](https://rdrr.io/r/base/character.html)) and `"learner"`
-([Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md)).
+([Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md)). If
+`states` is `TRUE`, the rows are ordered by `uhash` and iteration.
 
 ------------------------------------------------------------------------
 
@@ -274,9 +275,8 @@ with columns `"learner_hash"`
 
 Returns a list of states of included
 [Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md)s without
-reassembling the learners.
-
-@return list of [`list()`](https://rdrr.io/r/base/list.html)
+reassembling the learners. The states are ordered by `uhash` and
+iteration.
 
 #### Usage
 
@@ -293,6 +293,10 @@ reassembling the learners.
 
   (`character(1)` \| `NULL`)  
   Single `uhash` to restrict the results to.
+
+#### Returns
+
+list of [`list()`](https://rdrr.io/r/base/list.html)
 
 ------------------------------------------------------------------------
 

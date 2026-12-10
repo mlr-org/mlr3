@@ -270,15 +270,16 @@ returning the learners.</p></dd>
 </dl><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
-<p><code><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table()</a></code> with columns <code>"learner_hash"</code> (<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>) and <code>"learner"</code> (<a href="Learner.html">Learner</a>).</p>
+<p><code><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table()</a></code> with columns <code>"learner_hash"</code> (<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>) and <code>"learner"</code> (<a href="Learner.html">Learner</a>).
+If <code>states</code> is <code>TRUE</code>, the rows are ordered by <code>uhash</code> and iteration.</p>
 </div>
 
 </div>
 
 <p></p><hr><a id="method-ResultData-learner_states"></a><div class="section">
 <h3 id="resultdata-learner-states-"><code>ResultData$learner_states()</code><a class="anchor" aria-label="anchor" href="#resultdata-learner-states-"></a></h3>
-<p>Returns a list of states of included <a href="Learner.html">Learner</a>s without reassembling the learners.</p>
-<p>@return list of <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code></p><div class="section">
+<p>Returns a list of states of included <a href="Learner.html">Learner</a>s without reassembling the learners.
+The states are ordered by <code>uhash</code> and iteration.</p><div class="section">
 <h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ResultData</span><span class="op">$</span><span class="fu">learner_states</span><span class="op">(</span>view <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
@@ -293,6 +294,9 @@ Single <code>uhash</code> to restrict the results to.</p></dd>
 
 
 </dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
+<p>list of <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code></p>
 </div>
 
 </div>
@@ -315,7 +319,7 @@ Single <code>uhash</code> to restrict the results to.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
+<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
 <p><code><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table()</a></code> with columns <code>"resampling_hash"</code> (<code><a href="https://rdrr.io/r/base/character.html" class="external-link">character()</a></code>) and <code>"resampling"</code> (<a href="Resampling.html">Resampling</a>).</p>
 </div>
 
@@ -363,7 +367,7 @@ Default is <code>"test"</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
+<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
 <p><code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> of <a href="Prediction.html">Prediction</a>.</p>
 </div>
 
@@ -411,7 +415,7 @@ Default is <code>"test"</code>.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
 <p><a href="Prediction.html">Prediction</a>.</p>
 </div>
 
@@ -435,7 +439,7 @@ Single <code>uhash</code> to restrict the results to.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
 <p><code><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table::data.table()</a></code>.</p>
 </div>
 
@@ -454,7 +458,7 @@ Single <code>uhash</code> to restrict the results to.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
 <p><code>self</code> (invisibly).</p>
 </div>
 
@@ -468,7 +472,7 @@ E.g., can be called after filtering/subsetting the fact table.</p><div class="se
 <h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">ResultData</span><span class="op">$</span><span class="fu">sweep</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
+<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
 <p>Modified <code>self</code> (invisibly).</p>
 </div>
 
@@ -552,7 +556,7 @@ Single <code>uhash</code> to restrict the results to.</p></dd>
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
+<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
 <p>Modified <code>self</code> (invisibly).</p>
 </div>
 
@@ -638,7 +642,7 @@ The condition to extract. One of <code>"message"</code>, <code>"warning"</code> 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
+<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
 <p><code><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table::data.table()</a></code>.</p>
 </div>
 
@@ -675,7 +679,7 @@ Must be one of <code>"random"</code>, <code>"first"</code> or <code>"last"</code
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
+<h4 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a></h4>
 <p>Modified <code>self</code> (invisibly).</p>
 </div>
 
