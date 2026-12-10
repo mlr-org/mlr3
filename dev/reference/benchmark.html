@@ -134,7 +134,10 @@ Determines if learner(s) are hot started with trained models in
 Select the input objects to be cloned before proceeding by
 providing a set with possible values <code>"task"</code>, <code>"learner"</code> and
 <code>"resampling"</code> for <a href="Task.html">Task</a>, <a href="Learner.html">Learner</a> and <a href="Resampling.html">Resampling</a>, respectively.
-Per default, all input objects are cloned.</p></dd>
+Per default, all input objects are cloned.
+Objects that are not cloned are used by reference and may be modified.
+For example, <code><a href="resample.html">resample()</a></code> may remove the state and the hotstart stack of the learner,
+and <code>benchmark()</code> writes the <code>param_values</code> of the design into the parameter set of the learner.</p></dd>
 
 
 <dt id="arg-unmarshal">unmarshal<a class="anchor" aria-label="anchor" href="#arg-unmarshal"></a></dt>
@@ -260,12 +263,12 @@ Note that results computed in debug mode use a different seeding mechanism and a
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/as.data.table.html" class="external-link">as.data.table</a></span><span class="op">(</span><span class="va">bmr</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                   uhash                   task</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  &lt;char&gt;                 &lt;list&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: c4927b93-a571-4c35-b4eb-7d4ad9e8775c &lt;TaskClassif:penguins&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: c4927b93-a571-4c35-b4eb-7d4ad9e8775c &lt;TaskClassif:penguins&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: c4927b93-a571-4c35-b4eb-7d4ad9e8775c &lt;TaskClassif:penguins&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 &lt;TaskClassif:penguins&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 &lt;TaskClassif:penguins&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1: eed400e4-53df-4170-ae04-3d34f33fe062 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2: eed400e4-53df-4170-ae04-3d34f33fe062 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3: eed400e4-53df-4170-ae04-3d34f33fe062 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 &lt;TaskClassif:penguins&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 &lt;TaskClassif:penguins&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                            learner     resampling iteration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                             &lt;list&gt;         &lt;list&gt;     &lt;int&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1: &lt;LearnerClassifFeatureless:classif.featureless&gt; &lt;ResamplingCV&gt;         1</span>

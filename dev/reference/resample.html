@@ -139,7 +139,10 @@ Determines if learner(s) are hot started with trained models in
 Select the input objects to be cloned before proceeding by
 providing a set with possible values <code>"task"</code>, <code>"learner"</code> and
 <code>"resampling"</code> for <a href="Task.html">Task</a>, <a href="Learner.html">Learner</a> and <a href="Resampling.html">Resampling</a>, respectively.
-Per default, all input objects are cloned.</p></dd>
+Per default, all input objects are cloned.
+Objects that are not cloned are used by reference and may be modified.
+For example, <code>resample()</code> may remove the state and the hotstart stack of the learner,
+and <code><a href="benchmark.html">benchmark()</a></code> writes the <code>param_values</code> of the design into the parameter set of the learner.</p></dd>
 
 
 <dt id="arg-unmarshal">unmarshal<a class="anchor" aria-label="anchor" href="#arg-unmarshal"></a></dt>

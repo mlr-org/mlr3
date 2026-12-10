@@ -94,7 +94,13 @@ resample(
   [Task](https://mlr3.mlr-org.com/dev/reference/Task.md),
   [Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md) and
   [Resampling](https://mlr3.mlr-org.com/dev/reference/Resampling.md),
-  respectively. Per default, all input objects are cloned.
+  respectively. Per default, all input objects are cloned. Objects that
+  are not cloned are used by reference and may be modified. For example,
+  `resample()` may remove the state and the hotstart stack of the
+  learner, and
+  [`benchmark()`](https://mlr3.mlr-org.com/dev/reference/benchmark.md)
+  writes the `param_values` of the design into the parameter set of the
+  learner.
 
 - unmarshal:
 

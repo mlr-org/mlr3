@@ -103,7 +103,12 @@ benchmark(
   [Task](https://mlr3.mlr-org.com/dev/reference/Task.md),
   [Learner](https://mlr3.mlr-org.com/dev/reference/Learner.md) and
   [Resampling](https://mlr3.mlr-org.com/dev/reference/Resampling.md),
-  respectively. Per default, all input objects are cloned.
+  respectively. Per default, all input objects are cloned. Objects that
+  are not cloned are used by reference and may be modified. For example,
+  [`resample()`](https://mlr3.mlr-org.com/dev/reference/resample.md) may
+  remove the state and the hotstart stack of the learner, and
+  `benchmark()` writes the `param_values` of the design into the
+  parameter set of the learner.
 
 - unmarshal:
 
@@ -254,12 +259,12 @@ bmr = benchmark(design)
 head(as.data.table(bmr))
 #>                                   uhash                   task
 #>                                  <char>                 <list>
-#> 1: c4927b93-a571-4c35-b4eb-7d4ad9e8775c <TaskClassif:penguins>
-#> 2: c4927b93-a571-4c35-b4eb-7d4ad9e8775c <TaskClassif:penguins>
-#> 3: c4927b93-a571-4c35-b4eb-7d4ad9e8775c <TaskClassif:penguins>
-#> 4: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 <TaskClassif:penguins>
-#> 5: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 <TaskClassif:penguins>
-#> 6: 2ab7a178-6b9d-41d2-8be9-aee3668ab042 <TaskClassif:penguins>
+#> 1: eed400e4-53df-4170-ae04-3d34f33fe062 <TaskClassif:penguins>
+#> 2: eed400e4-53df-4170-ae04-3d34f33fe062 <TaskClassif:penguins>
+#> 3: eed400e4-53df-4170-ae04-3d34f33fe062 <TaskClassif:penguins>
+#> 4: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 <TaskClassif:penguins>
+#> 5: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 <TaskClassif:penguins>
+#> 6: 4fc076d2-ea8f-4b8f-b13b-b4c4929d1706 <TaskClassif:penguins>
 #>                                            learner     resampling iteration
 #>                                             <list>         <list>     <int>
 #> 1: <LearnerClassifFeatureless:classif.featureless> <ResamplingCV>         1
