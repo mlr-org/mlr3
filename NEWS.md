@@ -3,6 +3,7 @@
 * BREAKING CHANGE: `as_task_classif()` and `as_task_regr()` now raise an error if the target column contains missing values instead of showing a message (#1442).
 * feat: `default_fallback()` now supports learners that inherit directly from `Learner`, e.g., `mlr3pipelines::GraphLearner`, by dispatching on their `task_type`.
   If no fallback learner is available, `default_fallback()` now raises an error instead of returning `NULL` (#1545).
+* fix: Deep clones of resample and benchmark results now use separate tasks, learners, and resamplings. This also applies when converting a resample result with `as_benchmark_result()` (#1673).
 * fix: Mutating a shallow clone of a task via `$rename()`, `$set_levels()`, `$droplevels()`, `$cbind()`, `$labels`, or `$positive` no longer modifies the column information of the original task.
 * fix: Errors caused by prior misconfiguration (e.g., predicting with an untrained learner, uninstantiated resamplings, missing stored models or backends, and unsupported predict types) now signal `Mlr3ErrorConfig` instead of `Mlr3ErrorInput`, so they are no longer masked by fallback learners under encapsulation (#1500).
 * fix: `tgen("moons")` now raises an error that names the missing parameter if `sigma` is not set.

@@ -528,7 +528,14 @@ ResultData = R6Class(
 
     deep_clone = function(name, value) {
       if (name == "data") {
-        lapply(self$data, copy)
+        data = lapply(value, copy)
+        object_columns = c(tasks = "task", learners = "learner", resamplings = "resampling")
+        for (table_name in names(object_columns)) {
+          table = data[[table_name]]
+          column = object_columns[[table_name]]
+          set(table, j = column, value = map(table[[column]], function(object) object$clone(deep = TRUE)))
+        }
+        data
       } else {
         value
       }
@@ -602,7 +609,7 @@ star_init = function() {
 
 
 # Removes the backend from a clone of the task.
-# The task is shared with the user and with clones of the ResultData, so it must not be modified in place.
+# The task can be shared with the user and with other results, so it must not be modified in place.
 task_clone_rm_backend = function(task) {
   private = get_private(task)
   if (is.null(private$.backend) && is.null(get_private(private$.internal_valid_task)$.backend)) {
