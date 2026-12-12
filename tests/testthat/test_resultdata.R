@@ -46,6 +46,31 @@ test_that("results are ordered", {
   expect_true(every(map(rdata$data$tasks$task, "backend"), is.null))
 })
 
+test_that("deep copies of results isolate tasks, learners, and resamplings", {
+  rr = resample(tsk("iris"), lrn("classif.rpart", cp = 0.1), rsmp("holdout", ratio = 0.5))
+  features = rr$task$feature_names
+  train_set = rr$resampling$train_set(1L)
+
+  stored_learner = function(result) {
+    get_private(result)$.data$learners(states = FALSE, reassemble = FALSE)$learner[[1L]]
+  }
+  params = stored_learner(rr)$param_set$values
+
+  copies = list(rr$clone(deep = TRUE), as_benchmark_result(rr)$resample_result(1L))
+  for (result in copies) {
+    expect_identical(result$task$backend, rr$task$backend)
+    expect_identical(result$resampling$train_set(1L), train_set)
+
+    result$task$select("Sepal.Length")
+    stored_learner(result)$param_set$set_values(cp = 0.2)
+    result$resampling$param_set$set_values(ratio = 0.75)
+
+    expect_identical(rr$task$feature_names, features)
+    expect_identical(stored_learner(rr)$param_set$values, params)
+    expect_identical(rr$resampling$param_set$values$ratio, 0.5)
+  }
+})
+
 test_that("learners are ordered by iteration", {
   task = tsk("iris")
   resampling = rsmp("cv", folds = 3)$instantiate(task)
